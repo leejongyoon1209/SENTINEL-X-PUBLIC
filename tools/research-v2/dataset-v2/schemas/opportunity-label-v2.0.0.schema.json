@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "urn:sentinel-x:security-telemetry-v2:opportunity-label:2.0.0",
+  "type": "object", "additionalProperties": false,
+  "required": ["opportunity_id", "truth_class", "evaluation_cohort", "episode_id", "label_epistemic_state", "comparison_group", "censoring_state", "overlap_start", "overlap_end", "overlap_duration_seconds", "overlap_fraction", "episode_start_offset_seconds", "episode_end_offset_seconds", "context_overlap_duration_seconds", "reviewer_provenance"],
+  "properties": {
+    "opportunity_id": {"type": "string", "format": "uuid"}, "truth_class": {"enum": ["BENIGN", "ATTACK"]}, "evaluation_cohort": {"enum": ["TRAIN_NORMAL", "VALIDATION_NORMAL", "TEST_BENIGN", "TEST_HARD_NEGATIVE", "TEST_ATTACK"]}, "episode_id": {"type": ["string", "null"], "format": "uuid"}, "label_epistemic_state": {"type": "string"}, "comparison_group": {"type": ["string", "null"]}, "censoring_state": {"type": "string"}, "overlap_start": {"type": ["string", "null"], "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "overlap_end": {"type": ["string", "null"], "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "overlap_duration_seconds": {"type": "number", "minimum": 0}, "overlap_fraction": {"type": "number", "minimum": 0, "maximum": 1}, "episode_start_offset_seconds": {"type": ["number", "null"]}, "episode_end_offset_seconds": {"type": ["number", "null"]}, "context_overlap_duration_seconds": {"type": "number", "minimum": 0}, "reviewer_provenance": {"type": ["string", "null"]}
+  }
+}

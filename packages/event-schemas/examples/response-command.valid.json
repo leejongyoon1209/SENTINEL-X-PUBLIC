@@ -1,0 +1,6 @@
+{
+  "event_id":"8c076718-81de-52cc-baaa-ed9293ccb75b","schema_name":"sentinel.response-command.event","schema_version":1,"event_type":"RESPONSE_COMMAND",
+  "command_id":"8c076718-81de-52cc-baaa-ed9293ccb75b","issued_at":"2026-08-10T10:00:00Z","campaign_id":"52d73618-9767-5278-89be-15900499c38f","campaign_revision":3,
+  "source_campaign_event_id":"0e0b0f2a-d237-5ff2-9f75-a82e2d73cadd","tenant_id":"40000000-0000-0000-0000-000000000001","action":"STRICT_RATE_LIMIT","target_type":"SOURCE_IP","target_value":"192.0.2.10",
+  "scope":"AUTHENTICATION_LOGIN","limit":1,"window_seconds":60,"ttl_seconds":900,"reason_codes":["CRITICAL_RISK"]
+}

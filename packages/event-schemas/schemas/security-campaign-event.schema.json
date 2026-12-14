@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/security-campaign-event.schema.json",
+  "title": "Security Campaign Snapshot Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "schema_name", "schema_version", "event_type", "event_action", "occurred_at", "published_at", "campaign_id", "revision", "tenant_id", "attack_family", "campaign_status", "attack_stage", "first_detection_at", "last_detection_at", "detection_count", "observed_patterns", "max_unique_failed_accounts", "risk_score", "severity", "risk_factors", "anchor_detection_id", "latest_detection_id", "source_event_id", "feature_snapshot_id", "source_service", "environment"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "schema_name": {"const": "sentinel.security-campaign.event"},
+    "schema_version": {"const": 1},
+    "event_type": {"const": "SECURITY_CAMPAIGN_SNAPSHOT"},
+    "event_action": {"enum": ["CREATED", "UPDATED", "ESCALATED", "CLOSED"]},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "published_at": {"type": "string", "format": "date-time"},
+    "campaign_id": {"type": "string", "format": "uuid"},
+    "revision": {"type": "integer", "minimum": 1},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "attack_family": {"const": "CREDENTIAL_STUFFING"},
+    "campaign_status": {"enum": ["ACTIVE", "ESCALATED", "CLOSED"]},
+    "attack_stage": {"enum": ["CREDENTIAL_ATTACK", "POSSIBLE_ACCOUNT_COMPROMISE"]},
+    "first_detection_at": {"type": "string", "format": "date-time"},
+    "last_detection_at": {"type": "string", "format": "date-time"},
+    "detection_count": {"type": "integer", "minimum": 1},
+    "observed_patterns": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["CONCENTRATED", "DISTRIBUTED"]}
+    },
+    "max_unique_failed_accounts": {"type": "integer", "minimum": 0},
+    "risk_score": {"type": "integer", "minimum": 0, "maximum": 95},
+    "severity": {"enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]},
+    "risk_factors": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["CREDENTIAL_STUFFING_BASE", "CONCENTRATED_PATTERN", "DISTRIBUTED_PATTERN", "POSSIBLE_ACCOUNT_COMPROMISE", "SUSTAINED_ACTIVITY", "HIGH_ACCOUNT_SPREAD"]}
+    },
+    "anchor_detection_id": {"type": "string", "format": "uuid"},
+    "latest_detection_id": {"type": "string", "format": "uuid"},
+    "source_event_id": {"type": "string", "format": "uuid"},
+    "feature_snapshot_id": {"type": "string", "format": "uuid"},
+    "source_service": {"const": "sentinel-core"},
+    "environment": {"enum": ["local", "test", "lab", "staging", "production"]}
+  }
+}

@@ -1,0 +1,19 @@
+scenario_id: CS-NORMAL-001
+description: Deterministic normal synthetic login traffic with successful authentication dominating.
+ground_truth: BENIGN
+window_seconds: 300
+seed: 21001
+accounts:
+  count: 20
+  identifier_template: synthetic-user-{index}@example.test
+sources:
+  count: 5
+  addresses: [192.0.2.10, 192.0.2.11, 192.0.2.12, 192.0.2.13, 192.0.2.14]
+attempts:
+  total: 30
+  failures: 2
+  successes: 28
+  schedule: {strategy: SEEDED_ROUND_ROBIN, start_offset_ms: 0, interval_ms: 10000}
+expected:
+  classification: NEGATIVE
+  signals: [low_failure_ratio, low_source_account_spread, success_dominant]

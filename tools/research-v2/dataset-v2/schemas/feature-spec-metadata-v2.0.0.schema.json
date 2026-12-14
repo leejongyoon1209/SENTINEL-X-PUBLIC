@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "urn:sentinel-x:security-telemetry-v2:feature-spec-metadata:2.0.0",
+  "type": "object", "additionalProperties": false,
+  "required": ["feature_schema_version", "namespace", "semantic_version", "lifecycle_state", "specification_hash", "test_independent"],
+  "properties": {"feature_schema_version": {"type": "string", "pattern": "^feature-spec-v2\\.[0-9]+\\.[0-9]+$"}, "namespace": {"type": "string"}, "semantic_version": {"type": "string"}, "lifecycle_state": {"enum": ["DRAFT", "FROZEN"]}, "specification_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "test_independent": {"const": true}}
+}

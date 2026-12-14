@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "urn:sentinel-x:security-telemetry-v2:split-manifest:2.0.0",
+  "type": "object", "additionalProperties": false,
+  "required": ["dataset_name", "dataset_protocol_version", "root_seed", "tenant_partitions", "ordered_time_blocks", "memberships", "seed_domains", "group_hash", "seal_state"],
+  "properties": {"dataset_name": {"const": "security-telemetry-v2"}, "dataset_protocol_version": {"const": "2.0.0"}, "root_seed": {"const": 20260301}, "tenant_partitions": {"type": "object", "additionalProperties": {"enum": ["DEVELOPMENT", "HOLDOUT"]}}, "ordered_time_blocks": {"type": "array"}, "memberships": {"type": "array"}, "seed_domains": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "group_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "seal_state": {"enum": ["DRAFT", "SEALED"]}}
+}

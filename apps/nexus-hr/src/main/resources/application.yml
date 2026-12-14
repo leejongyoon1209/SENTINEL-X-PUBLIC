@@ -1,0 +1,140 @@
+server:
+  port: ${NEXUS_HR_PORT:8081}
+spring:
+  application.name: nexus-hr
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${NEXUS_HR_DB_NAME:nexus_hr}
+    username: ${NEXUS_HR_DB_USER:sentinel_nexus}
+    password: ${NEXUS_HR_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${NEXUS_RESPONSE_CONSUMER_GROUP:nexus-hr-response-v1}
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener.ack-mode: manual_immediate
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD}
+    database: ${REDIS_DATABASE:0}
+nexus:
+  auth:
+    issuer: ${NEXUS_JWT_ISSUER:sentinel-x-nexus-hr}
+    audience: ${NEXUS_JWT_AUDIENCE:sentinel-x-api}
+    signing-secret: ${NEXUS_JWT_SECRET}
+    access-token-ttl: ${NEXUS_ACCESS_TOKEN_TTL:PT10M}
+    refresh-token-ttl: ${NEXUS_REFRESH_TOKEN_TTL:P7D}
+  security-events:
+    topic: sentinel.app.security
+    environment: ${APP_ENV:local}
+    correlation-secret: ${SENTINEL_ACCOUNT_CORRELATION_SECRET}
+    correlation-key-version: v1
+  client-address:
+    trusted-proxy-cidrs: ${SENTINEL_TRUSTED_PROXY_CIDRS:}
+  telemetry-v2:
+    enabled: ${SENTINEL_TELEMETRY_V2_ENABLED:false}
+    environment: ${APP_ENV:local}
+    source-boundary-id: ${SENTINEL_TELEMETRY_V2_SOURCE_BOUNDARY:nexus-hr-app-ingress}
+    service-id: nexus-hr
+    source:
+      secret-base64: ${SENTINEL_TELEMETRY_V2_SOURCE_KEY:}
+      version: ${SENTINEL_TELEMETRY_V2_SOURCE_KEY_VERSION:}
+      epoch: ${SENTINEL_TELEMETRY_V2_SOURCE_KEY_EPOCH:}
+    actor:
+      secret-base64: ${SENTINEL_TELEMETRY_V2_ACTOR_KEY:}
+      version: ${SENTINEL_TELEMETRY_V2_ACTOR_KEY_VERSION:}
+      epoch: ${SENTINEL_TELEMETRY_V2_ACTOR_KEY_EPOCH:}
+    account:
+      secret-base64: ${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY:}
+      version: ${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_VERSION:}
+      epoch: ${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_EPOCH:}
+    instance:
+      secret-base64: ${SENTINEL_TELEMETRY_V2_INSTANCE_KEY:}
+      version: ${SENTINEL_TELEMETRY_V2_INSTANCE_KEY_VERSION:}
+      epoch: ${SENTINEL_TELEMETRY_V2_INSTANCE_KEY_EPOCH:}
+    auth-publication:
+      enabled: ${SENTINEL_TELEMETRY_V2_AUTH_ENABLED:false}
+      collection-run-id: ${SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID:}
+      topic: sentinel.telemetry.v2.auth
+      publisher-enabled: ${SENTINEL_TELEMETRY_V2_AUTH_PUBLISHER_ENABLED:false}
+      poll-interval: ${SENTINEL_TELEMETRY_V2_AUTH_POLL_INTERVAL:PT1S}
+      publish-timeout: ${SENTINEL_TELEMETRY_V2_AUTH_PUBLISH_TIMEOUT:PT10S}
+      retry-delay: ${SENTINEL_TELEMETRY_V2_AUTH_RETRY_DELAY:PT5S}
+      max-attempts: ${SENTINEL_TELEMETRY_V2_AUTH_MAX_ATTEMPTS:10}
+      batch-size: ${SENTINEL_TELEMETRY_V2_AUTH_BATCH_SIZE:50}
+    http-publication:
+      enabled: ${SENTINEL_TELEMETRY_V2_HTTP_ENABLED:false}
+      collection-run-id: ${SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID:}
+      publisher-enabled: ${SENTINEL_TELEMETRY_V2_HTTP_PUBLISHER_ENABLED:false}
+      poll-interval: ${SENTINEL_TELEMETRY_V2_HTTP_POLL_INTERVAL:PT1S}
+      publish-timeout: ${SENTINEL_TELEMETRY_V2_HTTP_PUBLISH_TIMEOUT:PT10S}
+      retry-delay: ${SENTINEL_TELEMETRY_V2_HTTP_RETRY_DELAY:PT5S}
+      max-attempts: ${SENTINEL_TELEMETRY_V2_HTTP_MAX_ATTEMPTS:10}
+      batch-size: ${SENTINEL_TELEMETRY_V2_HTTP_BATCH_SIZE:50}
+    application-publication:
+      enabled: ${SENTINEL_TELEMETRY_V2_APPLICATION_ENABLED:false}
+      collection-run-id: ${SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID:}
+      topic: sentinel.telemetry.v2.application
+      publisher-enabled: ${SENTINEL_TELEMETRY_V2_APPLICATION_PUBLISHER_ENABLED:false}
+      poll-interval: ${SENTINEL_TELEMETRY_V2_APPLICATION_POLL_INTERVAL:PT1S}
+      publish-timeout: ${SENTINEL_TELEMETRY_V2_APPLICATION_PUBLISH_TIMEOUT:PT10S}
+      retry-delay: ${SENTINEL_TELEMETRY_V2_APPLICATION_RETRY_DELAY:PT5S}
+      max-attempts: ${SENTINEL_TELEMETRY_V2_APPLICATION_MAX_ATTEMPTS:10}
+      batch-size: ${SENTINEL_TELEMETRY_V2_APPLICATION_BATCH_SIZE:50}
+    database-publication:
+      enabled: ${SENTINEL_TELEMETRY_V2_DATABASE_ENABLED:false}
+      collection-run-id: ${SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID:}
+      topic: sentinel.telemetry.v2.database
+      publisher-enabled: ${SENTINEL_TELEMETRY_V2_DATABASE_PUBLISHER_ENABLED:false}
+      poll-interval: ${SENTINEL_TELEMETRY_V2_DATABASE_POLL_INTERVAL:PT1S}
+      publish-timeout: ${SENTINEL_TELEMETRY_V2_DATABASE_PUBLISH_TIMEOUT:PT10S}
+      retry-delay: ${SENTINEL_TELEMETRY_V2_DATABASE_RETRY_DELAY:PT5S}
+      max-attempts: ${SENTINEL_TELEMETRY_V2_DATABASE_MAX_ATTEMPTS:10}
+      batch-size: ${SENTINEL_TELEMETRY_V2_DATABASE_BATCH_SIZE:50}
+    system-resource-publication:
+      enabled: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_ENABLED:false}
+      collection-run-id: ${SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID:}
+      topic: sentinel.telemetry.v2.system-resource
+      publisher-enabled: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_PUBLISHER_ENABLED:false}
+      sample-interval: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_SAMPLE_INTERVAL:PT10S}
+      instance-scope: ${SENTINEL_TELEMETRY_V2_INSTANCE_SCOPE:}
+      capacity-revision: ${SENTINEL_TELEMETRY_V2_CAPACITY_REVISION:nexus-hr-jvm-process-v1}
+      poll-interval: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_POLL_INTERVAL:PT1S}
+      publish-timeout: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_PUBLISH_TIMEOUT:PT10S}
+      retry-delay: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_RETRY_DELAY:PT5S}
+      max-attempts: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_MAX_ATTEMPTS:10}
+      batch-size: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_BATCH_SIZE:50}
+  dev-seed:
+    enabled: ${NEXUS_DEV_SEED_ENABLED:false}
+    tenant-key: ${NEXUS_DEV_TENANT:acme}
+    email: ${NEXUS_DEV_EMAIL:demo@acme.example}
+    password: ${NEXUS_DEV_PASSWORD:}
+  response:
+    enforcement-enabled: ${NEXUS_RESPONSE_ENFORCEMENT_ENABLED:true}
+    command-topic: ${NEXUS_RESPONSE_COMMAND_TOPIC:sentinel.response.commands}
+    result-topic: ${NEXUS_RESPONSE_RESULT_TOPIC:sentinel.response.results}
+    consumer-group: ${NEXUS_RESPONSE_CONSUMER_GROUP:nexus-hr-response-v1}
+    publish-timeout: ${NEXUS_RESPONSE_PUBLISH_TIMEOUT:PT10S}
+    execution-record-ttl: ${NEXUS_RESPONSE_EXECUTION_RECORD_TTL:PT24H}
+    result-outbox-publisher-enabled: ${NEXUS_RESPONSE_RESULT_OUTBOX_PUBLISHER_ENABLED:true}
+    result-outbox-poll-interval: ${NEXUS_RESPONSE_RESULT_OUTBOX_POLL_INTERVAL:PT1S}
+    result-outbox-batch-size: ${NEXUS_RESPONSE_RESULT_OUTBOX_BATCH_SIZE:50}
+management:
+  endpoint.health.probes.enabled: true
+  endpoint.health.show-details: always
+  endpoint.health.group.readiness.include: readinessState,db,kafka,redis
+  health.livenessstate.enabled: true
+  health.readinessstate.enabled: true
+  endpoints.web.exposure.include: health,info

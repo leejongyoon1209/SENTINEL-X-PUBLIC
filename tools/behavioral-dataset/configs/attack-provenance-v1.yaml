@@ -1,0 +1,39 @@
+dataset_version: behavioral-auth-v1
+freeze_policy: DATASET_VERSION_CHANGE_REQUIRED
+parameters:
+  - parameter: valid_episodes_per_condition
+    value: 120
+    provenance: RESEARCH_DESIGN
+    rationale: Practical lower bound across tenants, backgrounds, and seeds; not statistically optimal.
+  - parameter: low_and_slow_duration_minutes
+    value: [60, 80]
+    provenance: RESEARCH_DESIGN
+    rationale: Makes persistence rather than one high-volume five-minute window the variable.
+  - parameter: distributed_low_volume_duration_minutes
+    value: [90, 140]
+    provenance: RESEARCH_DESIGN
+    rationale: Exercises tenant persistence below the distributed short-window volume gate.
+  - parameter: burst_rest
+    value: {burst_minutes: [5, 10], rest_minutes: [10, 30], burst_attempts: [4, 10]}
+    provenance: SIMULATION_PRIOR
+    rationale: Bounded variation tests discontinuity without claiming real prevalence.
+  - parameter: jittered_interarrival_seconds
+    value: {family: bounded_gamma, bounds: [45, 240]}
+    provenance: SIMULATION_PRIOR
+    rationale: Removes exact periodicity; it is not an empirical attacker timing model.
+  - parameter: rotating_source_pool
+    value: [5, 10]
+    provenance: RESEARCH_DESIGN
+    rationale: Tests weak source persistence with coordinated tenant behavior.
+  - parameter: detection_attribution_grace_minutes
+    value: 5
+    provenance: SYSTEM_CONTRACT
+    rationale: Matches the canonical feature emission granularity.
+  - parameter: train_validation_future_days
+    value: [21, 7, 7]
+    provenance: RESEARCH_DESIGN
+    rationale: Preserves chronological normal-only training and benign-only calibration.
+  - parameter: source_active_segment_tail_hours
+    value: 2
+    provenance: RESEARCH_DESIGN
+    rationale: Preserves no-activity context without multi-day dormant source rows.

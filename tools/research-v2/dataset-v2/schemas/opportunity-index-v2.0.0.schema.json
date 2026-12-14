@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sentinel-x:security-telemetry-v2:opportunity-index:2.0.0",
+  "type": "object", "additionalProperties": false,
+  "required": ["opportunity_id", "tenant_scope", "view_type", "view_entity_key", "key_epoch", "anchor_kind", "anchor_key", "context_start", "decision_time", "context_end", "target_start", "target_end", "forecast_fixed_time", "score_available_time", "eligibility", "ineligibility_reason", "environment", "capture_contract_version"],
+  "properties": {
+    "opportunity_id": {"type": "string", "format": "uuid"}, "tenant_scope": {"type": ["string", "null"], "format": "uuid"},
+    "view_type": {"enum": ["TENANT", "SOURCE", "ACTOR", "SERVICE"]}, "view_entity_key": {"type": ["string", "null"]},
+    "key_epoch": {"type": ["string", "null"]}, "anchor_kind": {"enum": ["TIME", "REQUEST", "AUTH_EVENT", "APPLICATION_OPERATION", "DB_OPERATION", null]}, "anchor_key": {"type": ["string", "null"]},
+    "context_start": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "decision_time": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "context_end": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"},
+    "target_start": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "target_end": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "forecast_fixed_time": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "score_available_time": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"},
+    "eligibility": {"enum": ["ELIGIBLE", "INELIGIBLE"]}, "ineligibility_reason": {"type": ["string", "null"]}, "environment": {"type": "string"}, "capture_contract_version": {"type": "string"}
+  }
+}

@@ -1,0 +1,106 @@
+# Dataset v2 trusted correlation and privacy boundary
+
+## Trusted request identity
+
+Nginx overwrites client `X-Request-ID` with its server-generated `$request_id` and sets `X-Sentinel-Request-ID-Origin: EDGE_GENERATED`. NEXUS-HR accepts that pair only when the immediate socket peer matches `nexus.client-address.trusted-proxy-cidrs`, the ID is exactly 32 lowercase hexadecimal characters, and the origin marker is exactly `EDGE_GENERATED`.
+
+Every other request—including direct traffic, an untrusted peer, a malformed ID, a missing marker, or a spoofed marker—receives 16 fresh `SecureRandom` bytes encoded as 32 lowercase hex and origin `APPLICATION_GENERATED`. Client text is discarded and is never diagnostic or canonical identity.
+
+Compose pins the validated `nginx:1.30.4` image. Live boundary verification established that stock `$request_id` replaces client input, produces distinct 32-character lowercase hexadecimal identifiers, and that the upstream receives `X-Sentinel-Request-ID-Origin: EDGE_GENERATED`.
+
+## Request context lifecycle
+
+`RequestTelemetryContext` is created by the highest-precedence ingress filter and stored as a request attribute. A non-inheritable `ThreadLocal` exposes it only while the servlet chain runs and is always cleared in `finally`/scope close. Async and error redispatch reuse the request-bound object and bind it only for that dispatch. Arbitrary executor/background work receives no implicit context; explicit async propagation is not implemented, so absence is preferred to cross-request leakage.
+
+The context is progressively enriched but an existing non-null identity cannot be replaced with a different value. It distinguishes request ID/origin, trusted tenant, Dataset-v2 account pseudonym, verified actor pseudonym/type, persisted session UUID, source pseudonym, logical service ID and nullable trace ID. Missing identifiers remain null with controlled unavailability metadata.
+
+## Purpose-separated pseudonyms
+
+Dataset v2 pseudonyms are lowercase HMAC-SHA-256 over canonical JSON array material containing the contract domain, purpose, key version, epoch and purpose-specific scope. SOURCE, ACTOR, ACCOUNT and INSTANCE require distinct runtime key bytes. Keys must decode from Base64 to at least 32 bytes. Enabling the boundary without all four keys, versions and epochs fails startup; reused key material is rejected.
+
+The key epoch is stable configuration for a collection run. No scheduler, retention duration, cross-epoch map or key material serialization exists. Secrets are redacted from `toString` and are never placed in the request context.
+
+- SOURCE scope: environment, trusted capture-boundary ID and normalized network address.
+- ACCOUNT scope: trusted tenant UUID or null plus normalized attempted account identifier.
+- ACTOR scope: trusted tenant UUID, controlled actor type and verified internal actor UUID.
+- INSTANCE is configured for domain separation but instance pseudonym production is not part of this task.
+
+The normalized attempted account exists only inside the authentication service at its existing trusted normalization point. Only the V2 ACCOUNT HMAC result enters the V2 context. The legacy Dataset-v1 account correlation HMAC is neither input nor alias. Actor identity is added only after credentials, tenant and account eligibility succeed, or after a trusted token/session has been resolved. The persisted session UUID is correlation metadata; bearer, access, refresh and cookie values never enter the context. Logical `service_id` is `nexus-hr`, not a host or container identity.
+
+## Fail-closed behavior and configuration
+
+With `SENTINEL_TELEMETRY_V2_ENABLED=false`, pseudonymous fields are null and marked unavailable. When enabled, malformed or missing key configuration fails startup. A runtime pseudonym operation failure produces controlled unavailable metadata; raw identity is never substituted with plaintext, unkeyed SHA-256, an empty string or a sentinel value.
+
+Required variables when enabled are the four `SENTINEL_TELEMETRY_V2_<DOMAIN>_KEY`, `_KEY_VERSION` and `_KEY_EPOCH` triples. Key values are Base64 runtime secrets and must not be committed. `SENTINEL_TELEMETRY_V2_SOURCE_BOUNDARY` is non-secret capture-boundary metadata.
+
+## AUTH Dataset v2 publication
+
+The legacy Research v1 `nexus.authentication.application-event` path is unchanged. In parallel, explicit collection-run enablement creates frozen `sentinel.telemetry.source.auth` `2.0.0` observations from this privacy-safe context. Attempts and terminal failures are inserted in an independent transaction so rollback of a rejected login does not erase eligibility. Successful login/session/token observations are inserted in the same database transaction as the session change. Refresh and logout observations follow their existing transaction.
+
+The narrow AUTH outbox stores one event ID, immutable serialized payload and SHA-256, trusted configured run ID, topic, partition key, status and safe attempt evidence. A worker publishes synchronously with Kafka acknowledgements. Send failure remains pending until retry or becomes visibly `FAILED`; a crash after Kafka acceptance and before `PUBLISHED` marking re-sends identical bytes and identity. This is at-least-once, not distributed exactly-once. `/actuator/info` exposes aggregate completeness evidence without identity labels. Dataset v2 telemetry remains disabled by default and does not reinterpret Research v1 data.
+
+The frozen result mapping is: invalid credentials or an unknown account in a resolved tenant become `BAD_CREDENTIALS`; an unresolved tenant becomes `UNKNOWN`; disabled/locked accounts become `ACCOUNT_NOT_ELIGIBLE`; inactive tenants become `TENANT_NOT_ELIGIBLE`; rate-limit/policy denial becomes `REQUEST_REJECTED`. Failures never receive actor or session identity. Login success produces `AUTHENTICATION_SUCCESS`, `SESSION_CREATED`, and `TOKEN_ISSUED`; refresh and logout produce `TOKEN_REFRESHED` and `TOKEN_REVOKED` respectively.
+
+Independent attempt/failure persistence has a fail-open application wrapper: even transaction-start/commit failure does not replace the authentication result, but it makes collection completeness non-passable because no durable creation evidence exists. Successful state-changing observations share the application transaction; the outbox row and session state therefore commit or roll back together under normal database operation. A database-level failure that aborts that shared transaction also prevents the underlying auth/session state from committing; this is not represented as a successful authentication with missing telemetry.
+
+## HTTP request/response Dataset v2 publication
+
+When the independent HTTP collection switch is enabled, a filter immediately after the trusted request-correlation boundary wraps the Servlet request and response without buffering either body. It counts bytes actually read by application code (`APP_CONSUMED_BYTES`) and bytes written through the wrapped response (`APP_WRITTEN_BYTES`); `Content-Length` is never used as the authoritative measurement. An unread or partially read request is preserved as an incomplete measurement rather than consumed for telemetry.
+
+The request wall-clock timestamp is captured at trusted application ingress. The response timestamp is captured at terminal observation, while latency uses monotonic `System.nanoTime`. MVC's `HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE` is the only route source. Pre-MVC rejection and unmatched requests use the fixed `/_unavailable` category; raw URI, query, path values and body fragments are never fallbacks. Parameter parsing remains deliberately disabled (`NOT_APPLICABLE`) until a route/content-type allowlist is frozen.
+
+One lifecycle guard emits one request observation and at most one terminal response observation. Synchronous completion, I/O abort and application exception have controlled terminal states. Servlet async processing retains only the request-bound context and uses an `AsyncListener`; complete, error and timeout compete through the same atomic guard, and async redispatch does not create a second ingress event. Cross-thread error and timeout tests verify the losing later completion cannot emit again and no inheritable thread-local is introduced.
+
+The final route template and byte measurements do not exist at ingress, so the immutable HTTP_REQUEST source event is constructed only at terminal observation. Before application handling, a separate `REQUIRES_NEW` lifecycle row records the trusted run ID, request ID and ingress time as `OPEN`; it is completeness evidence, not a mutable source event. Terminal persistence links the two immutable outbox IDs and closes the row as `TERMINAL_COMPLETE`, or `TERMINAL_INCOMPLETE` when either source event could not be created. A process exit before terminal handling therefore leaves durable `OPEN` evidence and makes the collection non-passable instead of silently losing the expected request. No source event is published and later mutated to acquire a route.
+
+Both source events receive distinct event IDs and correlate only through the trusted request ID. Independent `REQUIRES_NEW` inserts make lifecycle, request and response evidence durable outside business transactions. The HTTP outbox has the same immutable payload/hash, retry, restart recovery and post-Kafka-ack duplicate semantics as AUTH. Deterministic failure injection covers unavailable transport, retry of the same stored ID/payload/hash, and the post-ack database-update rollback boundary; this is durable-transition simulation, not a killed-process Kafka test. Telemetry persistence failures are logged only with controlled type metadata and never change the HTTP result. Aggregate creation/publication, linkage and lifecycle evidence (`openIngress`, `terminalComplete`, `terminalIncomplete`) is exposed through `/actuator/info`.
+
+Application telemetry cannot observe responses generated entirely at Nginx. It does not fabricate them or add raw edge access logging. For a client abort, `ABORTED` is emitted only when the Servlet boundary surfaces an `IOException`; an abort that never produces a callback remains `OPEN` and must be classified as incomplete. A deterministic socket-abort test is not practical here without timing-dependent Tomcat behavior, so client abort remains `NOT_VERIFIED`, not PASS. For an uncaught error, the filter records the exception boundary and bytes observed up to that point; because ERROR redispatch is deliberately skipped to prevent duplicate semantic events, a later container-rendered status/body is not claimed as observed. Such response measurement is incomplete, and no response body is retained.
+
+## Explicit non-responsibilities and remaining boundary
+
+This implementation emits AUTH, HTTP_REQUEST, HTTP_RESPONSE, the narrow APPLICATION source, DATABASE, and the bounded SYSTEM_RESOURCE source described below. It does not add key rotation, privacy approval, retention policy, edge telemetry, or a parameter-value parser.
+
+The existing `nexus.authentication.application-event` v2 contract is deliberately unchanged because Research v1 processing depends on its legacy `source_ip` and account-correlation fields. It is not a Dataset-v2 source event. The separate AUTH v2 adapter consumes only the privacy-safe request context and never copies those legacy raw fields.
+
+## APPLICATION Dataset v2 publication
+
+APPLICATION telemetry records a semantic operation, not another copy of HTTP or AUTH. The current NEXUS-HR surface has one defensible non-authentication boundary: resolving the verified caller at `AuthenticationService.currentIdentity`. Login, refresh and logout remain AUTH-only. No meaningful background application operation currently exists, so this adapter is request-bound and never fabricates a request ID.
+
+The bounded taxonomy is `READ_CURRENT_IDENTITY` / `IDENTITY_PROFILE`. Its terminal mappings are: successful resolution = `ALLOWED` / `COMPLETED`; absent identity = `ALLOWED` / `FAILED` / `IDENTITY_NOT_FOUND`; inactive tenant or user = `DENIED` / `DENIED` / `IDENTITY_NOT_ELIGIBLE`; malformed verified-token identity claims = `UNKNOWN` / `FAILED` / `IDENTITY_CLAIMS_INVALID`; unexpected runtime failure = `UNKNOWN` / `FAILED` / `APPLICATION_ERROR`. `record_count` remains null because no approved bulk operation exists. These outcomes are selected at the service decision point and are not inferred from HTTP status. They contain no entity key, submitted account, path, payload or exception text.
+
+An operation captures terminal wall-clock `event_time` from the injectable clock. The existing trusted request context supplies request, tenant, verified actor/session and purpose-separated pseudonyms; missing verified identity stays null. A per-operation UUID is distinct from request and HTTP event IDs, and an atomic terminal guard permits at most one semantic event. A request may contain multiple distinct operations in the future, each with its own operation/event IDs, but this task does not invent such operations.
+
+This read-only lookup has no business mutation to roll back. Separate `REQUIRES_NEW` lifecycle and immutable-outbox writes retain failure evidence outside the read transaction without creating a false committed mutation. `OPEN`, `TERMINAL_COMPLETE` and `TERMINAL_INCOMPLETE` aggregate lifecycle counts expose missing terminal evidence. Telemetry persistence is fail-open for the user operation and logs only a controlled phase plus exception class; no exception message or stack trace is retained in evidence.
+
+The disabled-by-default outbox publishes immutable bytes, event ID, event time and SHA-256 to `sentinel.telemetry.v2.application`. Kafka failure leaves the item pending for bounded retry; a crash after broker acknowledgement but before local publication marking can replay identical bytes and is therefore at-least-once, not exactly-once. `/actuator/info` exposes aggregate created, pending, attempts, published, retries, failed, rejected and lifecycle counts without identity labels.
+
+The generic action, resource and outcomes support later F2 enumeration analysis through not-found versus completed observations without queried identifiers. They provide only a narrow primitive for F6 trusted-user volume analysis: the current service has no approved bulk operation or result-count observation, so F6 readiness is limited and no attack-specific flag or feature is emitted.
+
+## DATABASE Dataset v2 publication
+
+DATABASE telemetry uses one proxy around the application `DataSource`, below JPA/Hibernate and Spring JDBC. It therefore observes actual `PreparedStatement`/`Statement` execution from both frameworks without Hibernate SQL logging or repository-specific emitters. Flyway uses the unwrapped delegate and is excluded. Telemetry outbox/lifecycle tables are excluded by a narrow infrastructure-table policy, while the DATABASE outbox additionally executes inside a guaranteed-cleanup suppression scope. Health validation and driver connection checks do not pass through an application statement proxy. This prevents self-observation and keeps telemetry infrastructure out of application DB evidence.
+
+At prepare/execute time, `sql-normalization-v2.0.0` removes comments, replaces string, numeric, binary, temporal, boolean, null and parameter literals with typed placeholders, lowercases tokens and normalizes whitespace. The only retained query representation is lowercase SHA-256 over `UTF-8("sql-normalization-v2.0.0\n" + normalized_representation)`. Raw SQL, normalized SQL, bind values, result values, table/column names and exception text are never stored or logged. Malformed input fails closed with `normalization_status=FAILED` and a null fingerprint; no raw fallback exists. Exact dialect/parser coverage and template-leakage evidence remain pilot-required.
+
+One source event represents one JDBC execution call. Prepared-statement setters are delegated unchanged and never inspected. Duration covers only the `execute*` method using `System.nanoTime`; it excludes connection acquisition and result consumption. Update counts are retained only when JDBC returns a nonnegative authoritative count. SELECT row counts remain null because result sets are never consumed for telemetry. Transaction outcome is `NOT_OBSERVED`: an execution success is not a claim that its containing business transaction later committed. Prepared-statement batches produce one observation with an aggregate count only when every JDBC count is authoritative. Raw `Statement` batches are currently unavailable rather than retained or exploded.
+
+Controlled DB outcomes are `SUCCESS`, `FAILURE`, `TIMEOUT` and `CANCELLED`; bounded SQLState-class mappings distinguish connection, data, constraint, rollback and execution failures without persisting SQLState text, vendor messages or stack traces. The original JDBC return value or exception remains authoritative. Telemetry persistence is fail-open for business behavior and uses an independent durable outbox with immutable event ID, event time, bytes and SHA-256. Publication to `sentinel.telemetry.v2.database` is at-least-once; post-ack replay sends the same stored identity and bytes.
+
+DATABASE telemetry is disabled by default and requires the trusted configured collection-run ID. Request-bound executions use the existing trusted request, tenant, actor, account, session and source context. Background executions retain null request correlation rather than fabricating one. `/actuator/info` exposes only aggregate creation/publication/retry/failure evidence with no query fingerprint or identity labels.
+
+These generic operation, fingerprint, outcome, duration, correlation and missingness primitives are relevant to a future F3 SQLI pilot and F6 DB-linkage study. They contain no SQLI or attack-specific feature and do not make either benchmark ready.
+
+## SYSTEM_RESOURCE Dataset v2 publication
+
+SYSTEM_RESOURCE telemetry is disabled by default and begins sampling only after the application-ready boundary and trusted collection-run configuration are present. It uses fixed-delay scheduling plus an overlap guard, so a slow observation cannot create concurrent samples. Shutdown disables new observations; pending durable rows remain recoverable. Restart creates only future samples and never backfills downtime.
+
+The allowed candidate intervals are exactly 5, 10, and 30 seconds. The local default of 10 seconds is an implementation default, not the selected research cadence. The later normal-only pilot must compare all candidates; this implementation does not choose one.
+
+The current provider intentionally exposes a small, defensible scope. `cpu_ratio` is the JVM process CPU load reported by `com.sun.management.OperatingSystemMXBean`, normalized by all processors visible to that JVM. It is not host CPU, container-quota CPU, or a per-core value. JVM heap used and configured maximum come from `MemoryMXBean`. Hikari active, configured maximum, and pending connection counts come from the pool management bean. `capacity_revision=nexus-hr-jvm-process-v1` identifies this measurement/capacity contract. Host/container memory is not collected. Active requests, servlet worker state, and active network connections are `NOT_INSTRUMENTED`; queue fields are `NOT_APPLICABLE` because no verified bounded application queue is exposed at this boundary.
+
+Negative CPU sentinels, NaN, infinity, impossible ratios, invalid heap values, or provider failures are unavailable/`FAILED_COLLECTION`, never zero. A genuine CPU value of zero remains `OBSERVED`. Partial observations preserve valid metrics and their per-group availability. One sample covers the half-open interval from the previous terminal observation to the current terminal observation (the first interval uses the configured candidate duration), with `event_time=sample_end`. No request, tenant, actor, account, session, host name, container ID, PID, command line, JVM arguments, environment value, path, or arbitrary metric tag is retained.
+
+The configured logical instance scope is HMAC-pseudonymized with the purpose-separated INSTANCE key and never serialized raw. The partition key is logical `service_id:pseudonymous-instance_id`. Immutable source bytes are stored in a PostgreSQL outbox and published at-least-once to `sentinel.telemetry.v2.system-resource`; retries preserve event ID, event time, payload, and SHA-256 and never remeasure the resource. All resource-outbox SQL executes within `DatabaseTelemetrySuppression`, and its table is also included in the narrow infrastructure policy, preventing contamination of DATABASE business telemetry.
+
+`/actuator/info` exposes aggregate sampler attempts, successful/partial/failed observations, overlap prevention, persistence failures, created/pending/published/retry/failure/rejection counts, and configured interval. It does not claim expected periodic count or broker completeness. Sampler overhead is not subtracted; observations describe the running instrumented service. The source provides generic CPU, heap, pool, cadence, availability, service, and instance primitives for a later F5 study, but normal-only cadence selection, overhead/coverage acceptance, attack pilot, safety ceilings, and F5 benchmark readiness remain unresolved.

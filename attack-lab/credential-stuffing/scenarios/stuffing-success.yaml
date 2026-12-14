@@ -1,0 +1,20 @@
+scenario_id: CS-SUCCESS-001
+description: Broad failures are followed by success for one targeted synthetic account.
+ground_truth: CREDENTIAL_STUFFING_WITH_SUCCESS
+window_seconds: 300
+seed: 21005
+accounts:
+  count: 20
+  identifier_template: synthetic-user-{index}@example.test
+sources:
+  count: 1
+  addresses: [198.51.100.50]
+attempts:
+  total: 24
+  failures: 23
+  successes: 1
+  success_account_index: 7
+  schedule: {strategy: SEEDED_ROUND_ROBIN, start_offset_ms: 0, interval_ms: 10000}
+expected:
+  classification: POSITIVE
+  signals: [broad_failures, high_failure_ratio, success_after_failure]

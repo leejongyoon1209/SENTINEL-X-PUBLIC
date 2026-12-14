@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://sentinel-x.local/schemas/canonical-telemetry-envelope-v2.0.0.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["canonical_schema_name", "canonical_schema_version", "collection_run_id", "source_schema_name", "source_schema_version", "telemetry_source", "event_id", "event_time", "ingest_time", "capture_point", "availability", "correlation", "pseudonym_contexts", "source_payload", "source_payload_sha256", "provenance"],
+  "properties": {
+    "canonical_schema_name": {"const": "sentinel.telemetry.canonical-event"}, "canonical_schema_version": {"const": "2.0.0"},
+    "collection_run_id": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/uuid"}, "source_schema_name": {"type": "string"}, "source_schema_version": {"const": "2.0.0"},
+    "telemetry_source": {"enum": ["AUTH", "HTTP_REQUEST", "HTTP_RESPONSE", "APPLICATION", "DATABASE", "SYSTEM_RESOURCE"]},
+    "event_id": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/uuid"}, "event_time": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"}, "ingest_time": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"},
+    "capture_point": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/capturePoint"}, "availability": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/availability"},
+    "correlation": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlation"}, "pseudonym_contexts": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/pseudonymContexts"},
+    "source_payload": {"type": "object"}, "source_payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provenance": {"type": "object", "additionalProperties": false, "required": ["topic", "partition", "offset", "collector_version"], "properties": {"topic": {"type": ["string", "null"], "pattern": "^[a-z0-9.-]{1,249}$"}, "partition": {"type": ["integer", "null"], "minimum": 0}, "offset": {"type": ["integer", "null"], "minimum": 0}, "collector_version": {"const": "telemetry-collector-v2.0.0"}}}
+  },
+  "allOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlationContextBinding"}],
+  "oneOf": [
+    {"properties": {"telemetry_source": {"const": "AUTH"}, "source_schema_name": {"const": "sentinel.telemetry.source.auth"}, "source_payload": {"$ref": "telemetry-auth-source-v2.0.0.schema.json#/$defs/payload"}}},
+    {"properties": {"telemetry_source": {"const": "HTTP_REQUEST"}, "source_schema_name": {"const": "sentinel.telemetry.source.http-request"}, "source_payload": {"$ref": "telemetry-http-request-source-v2.0.0.schema.json#/$defs/payload"}}},
+    {"properties": {"telemetry_source": {"const": "HTTP_RESPONSE"}, "source_schema_name": {"const": "sentinel.telemetry.source.http-response"}, "source_payload": {"$ref": "telemetry-http-response-source-v2.0.0.schema.json#/$defs/payload"}}},
+    {"properties": {"telemetry_source": {"const": "APPLICATION"}, "source_schema_name": {"const": "sentinel.telemetry.source.application"}, "source_payload": {"$ref": "telemetry-application-source-v2.0.0.schema.json#/$defs/payload"}}},
+    {"properties": {"telemetry_source": {"const": "DATABASE"}, "source_schema_name": {"const": "sentinel.telemetry.source.database"}, "source_payload": {"$ref": "telemetry-database-source-v2.0.0.schema.json#/$defs/payload"}}},
+    {"properties": {"telemetry_source": {"const": "SYSTEM_RESOURCE"}, "source_schema_name": {"const": "sentinel.telemetry.source.system-resource"}, "source_payload": {"$ref": "telemetry-system-resource-source-v2.0.0.schema.json#/$defs/payload"}}}
+  ]
+}

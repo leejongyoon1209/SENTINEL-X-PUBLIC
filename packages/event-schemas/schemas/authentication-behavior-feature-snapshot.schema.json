@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/authentication-behavior-feature-snapshot.schema.json",
+  "title": "Authentication Behavior Feature Snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "schema_name", "schema_version", "occurred_at", "computed_at", "source_event_id", "request_id", "trace_id", "tenant_id", "source_ip", "account_correlation_key_version", "account_correlation_key", "authentication_result", "failure_category", "window_seconds", "source_service", "environment", "source_features", "tenant_features", "account_transition_features"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_type": {"const": "AUTHENTICATION_BEHAVIOR_FEATURE_SNAPSHOT"},
+    "schema_name": {"const": "sentinel.authentication-behavior.feature-snapshot"},
+    "schema_version": {"const": 1},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "computed_at": {"type": "string", "format": "date-time"},
+    "source_event_id": {"type": "string", "format": "uuid"},
+    "request_id": {"type": "string", "minLength": 1},
+    "trace_id": {"type": ["string", "null"]},
+    "tenant_id": {"type": "string", "format": "uuid"},
+    "source_ip": {"type": "string", "anyOf": [{"format": "ipv4"}, {"format": "ipv6"}]},
+    "account_correlation_key_version": {"const": "v1"},
+    "account_correlation_key": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "authentication_result": {"enum": ["SUCCESS", "FAILURE"]},
+    "failure_category": {"type": ["string", "null"], "enum": ["BAD_CREDENTIALS", "ACCOUNT_NOT_ELIGIBLE", "TENANT_NOT_ELIGIBLE", "REQUEST_REJECTED", "UNKNOWN", null]},
+    "window_seconds": {"type": "integer", "minimum": 1},
+    "source_service": {"const": "feature-service"},
+    "environment": {"enum": ["local", "test", "lab", "staging", "production"]},
+    "source_features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auth_attempt_count_5m", "failed_login_count_5m", "successful_login_count_5m", "unique_accounts_attempted_5m", "unique_accounts_failed_5m", "failure_rate_5m", "attempt_velocity_5m"],
+      "properties": {
+        "auth_attempt_count_5m": {"type": "integer", "minimum": 0},
+        "failed_login_count_5m": {"type": "integer", "minimum": 0},
+        "successful_login_count_5m": {"type": "integer", "minimum": 0},
+        "unique_accounts_attempted_5m": {"type": "integer", "minimum": 0},
+        "unique_accounts_failed_5m": {"type": "integer", "minimum": 0},
+        "failure_rate_5m": {"type": "number", "minimum": 0, "maximum": 1},
+        "attempt_velocity_5m": {"type": "number", "minimum": 0}
+      }
+    },
+    "tenant_features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tenant_auth_attempt_count_5m", "tenant_failed_login_count_5m", "tenant_successful_login_count_5m", "tenant_unique_failed_accounts_5m", "tenant_unique_failure_sources_5m", "tenant_failure_rate_5m"],
+      "properties": {
+        "tenant_auth_attempt_count_5m": {"type": "integer", "minimum": 0},
+        "tenant_failed_login_count_5m": {"type": "integer", "minimum": 0},
+        "tenant_successful_login_count_5m": {"type": "integer", "minimum": 0},
+        "tenant_unique_failed_accounts_5m": {"type": "integer", "minimum": 0},
+        "tenant_unique_failure_sources_5m": {"type": "integer", "minimum": 0},
+        "tenant_failure_rate_5m": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "account_transition_features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recent_failure_count_before_success", "success_after_failure"],
+      "properties": {
+        "recent_failure_count_before_success": {"type": "integer", "minimum": 0},
+        "success_after_failure": {"type": "boolean"}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"authentication_result": {"const": "SUCCESS"}}}, "then": {"properties": {"failure_category": {"type": "null"}}}},
+    {"if": {"properties": {"authentication_result": {"const": "FAILURE"}}}, "then": {"properties": {"failure_category": {"type": "string"}}}}
+  ]
+}

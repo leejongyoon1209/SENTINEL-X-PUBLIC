@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://sentinel-x.local/schemas/telemetry-system-resource-source-v2.0.0.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["source_schema_name", "source_schema_version", "telemetry_source", "event_id", "event_time", "capture_point", "availability", "correlation", "pseudonym_contexts", "payload"],
+  "properties": {
+    "source_schema_name": {"const": "sentinel.telemetry.source.system-resource"}, "source_schema_version": {"const": "2.0.0"}, "telemetry_source": {"const": "SYSTEM_RESOURCE"},
+    "event_id": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/uuid"}, "event_time": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"}, "capture_point": {"const": "SERVICE_RESOURCE_SAMPLER"},
+    "availability": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/availability"}, "correlation": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlation"}, "pseudonym_contexts": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/pseudonymContexts"}, "payload": {"$ref": "#/$defs/payload"}
+  },
+  "allOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlationContextBinding"}],
+  "$defs": {
+    "metricAvailability": {"enum": ["OBSERVED", "NOT_INSTRUMENTED", "NOT_APPLICABLE", "FAILED_COLLECTION", "UNKNOWN"]},
+    "ratio": {"type": "string", "pattern": "^(0(\\.[0-9]{1,9})?|1(\\.0{1,9})?)$"},
+    "payload": {"type": "object", "additionalProperties": false, "required": ["sample_start", "sample_end", "capacity_revision", "metrics", "metric_availability"],
+      "properties": {
+        "sample_start": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"}, "sample_end": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"}, "capacity_revision": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+        "metrics": {"type": "object", "additionalProperties": false, "required": ["cpu_ratio", "heap_used_bytes", "heap_capacity_bytes", "active_requests", "worker_busy", "worker_capacity", "db_pool_active", "db_pool_capacity", "db_pool_pending", "queue_depth", "queue_capacity", "active_connections"],
+          "properties": {"cpu_ratio": {"anyOf": [{"$ref": "#/$defs/ratio"}, {"type": "null"}]}, "heap_used_bytes": {"type": ["integer", "null"], "minimum": 0}, "heap_capacity_bytes": {"type": ["integer", "null"], "minimum": 1}, "active_requests": {"type": ["integer", "null"], "minimum": 0}, "worker_busy": {"type": ["integer", "null"], "minimum": 0}, "worker_capacity": {"type": ["integer", "null"], "minimum": 1}, "db_pool_active": {"type": ["integer", "null"], "minimum": 0}, "db_pool_capacity": {"type": ["integer", "null"], "minimum": 1}, "db_pool_pending": {"type": ["integer", "null"], "minimum": 0}, "queue_depth": {"type": ["integer", "null"], "minimum": 0}, "queue_capacity": {"type": ["integer", "null"], "minimum": 1}, "active_connections": {"type": ["integer", "null"], "minimum": 0}}
+        },
+        "metric_availability": {"type": "object", "additionalProperties": false, "required": ["cpu_ratio", "memory", "active_requests", "worker", "db_pool", "queue", "active_connections"],
+          "properties": {"cpu_ratio": {"$ref": "#/$defs/metricAvailability"}, "memory": {"$ref": "#/$defs/metricAvailability"}, "active_requests": {"$ref": "#/$defs/metricAvailability"}, "worker": {"$ref": "#/$defs/metricAvailability"}, "db_pool": {"$ref": "#/$defs/metricAvailability"}, "queue": {"$ref": "#/$defs/metricAvailability"}, "active_connections": {"$ref": "#/$defs/metricAvailability"}}
+        }
+      }
+    }
+  }
+}

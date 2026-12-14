@@ -1,0 +1,8 @@
+{
+  "feature_schema_version": "feature-spec-v2.0.1",
+  "namespace": "SIX_SOURCE_REVIEW_CANDIDATE",
+  "semantic_version": "2.0.1",
+  "lifecycle_state": "DRAFT",
+  "specification_hash": "bfdef7e0ef2ea2480d3ec1432152b6e920b2d65a7f4fa024cb59433148c05d8a",
+  "test_independent": true
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "urn:sentinel-x:security-telemetry-v2:audit-result:2.0.0",
+  "type": "object", "additionalProperties": false,
+  "required": ["audit_name", "status", "evidence", "blocker"],
+  "properties": {"audit_name": {"enum": ["schema_validation", "split_disjointness", "label_provenance_separation", "tenant_leakage", "time_leakage", "seed_template_leakage", "duplicate_handling", "late_out_of_order_behavior", "missingness", "attack_attribution", "hard_negative_benign_invariant", "production_offline_parity", "privacy_secret_scan", "source_coverage", "checksums", "logical_fingerprint", "sealed_test_access"]}, "status": {"enum": ["PASS", "FAIL", "NOT_RUN", "BLOCKED"]}, "evidence": {"type": "object"}, "blocker": {"type": ["string", "null"]}}
+}

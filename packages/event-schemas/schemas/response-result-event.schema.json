@@ -1,0 +1,11 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://sentinel-x.local/schemas/response-result-event.schema.json","title":"Response Result Event v1",
+  "type":"object","additionalProperties":false,
+  "required":["event_id","schema_name","schema_version","event_type","command_id","campaign_id","campaign_revision","tenant_id","action","target_type","target_value","scope","result","effective_action","executed_at","expires_at","reason_code"],
+  "properties":{
+    "event_id":{"type":"string","format":"uuid"},"schema_name":{"const":"sentinel.response-result.event"},"schema_version":{"const":1},"event_type":{"const":"RESPONSE_RESULT"},"command_id":{"type":"string","format":"uuid"},
+    "campaign_id":{"type":"string","format":"uuid"},"campaign_revision":{"type":"integer","minimum":1},"tenant_id":{"type":"string","format":"uuid"},"action":{"enum":["TEMPORARY_RATE_LIMIT","STRICT_RATE_LIMIT"]},"target_type":{"const":"SOURCE_IP"},
+    "target_value":{"type":"string","anyOf":[{"format":"ipv4"},{"format":"ipv6"}]},"scope":{"const":"AUTHENTICATION_LOGIN"},"result":{"enum":["APPLIED","NOOP","FAILED"]},"effective_action":{"enum":["TEMPORARY_RATE_LIMIT","STRICT_RATE_LIMIT"]},
+    "executed_at":{"type":"string","format":"date-time"},"expires_at":{"type":["string","null"],"format":"date-time"},"reason_code":{"enum":["POLICY_APPLIED","STRONGER_POLICY_ALREADY_ACTIVE","EXPIRED_COMMAND","ENFORCEMENT_STORE_UNAVAILABLE"]}
+  }
+}

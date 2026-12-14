@@ -1,0 +1,19 @@
+version: task-8.3-v1
+dataset_version: behavioral-auth-v1
+dataset_fingerprint: 08f6eb5fcb461e05899c39873df91e2767273d45d8a3e012e3d4e87fb09fddee
+split_manifest_hash: 7ef1625db03e129b805c134befe0b24f4efb04aae6c573b22f541dc5b87a8d5b
+model: isolation_forest
+view: source
+horizon: 6
+seeds: [82001, 82002, 82003, 82004, 82005]
+ml_only_fpr: 0.01
+hybrid_fpr_budgets: [0.005, 0.01, 0.02]
+common_decision_key: [tenant_id, window_end]
+source_collapse: eligible_only_max
+ml_unavailable: false_and_retained_in_common_denominator
+hybrid_calibration_split: VALIDATION_BENIGN
+statistical_convention:
+  mean: arithmetic
+  std_ddof: 0
+  percentile_method: linear
+  missing_delay: exclude_without_imputation

@@ -1,0 +1,10 @@
+package io.sentinelx.core.campaign;
+
+public enum RiskFactor {
+    CREDENTIAL_STUFFING_BASE,
+    CONCENTRATED_PATTERN,
+    DISTRIBUTED_PATTERN,
+    POSSIBLE_ACCOUNT_COMPROMISE,
+    SUSTAINED_ACTIVITY,
+    HIGH_ACCOUNT_SPREAD
+}

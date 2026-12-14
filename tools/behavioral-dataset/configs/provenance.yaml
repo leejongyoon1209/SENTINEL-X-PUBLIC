@@ -1,0 +1,25 @@
+parameters:
+  - parameter: feature_window_minutes
+    value: 5
+    provenance: SYSTEM_CONTRACT
+    rationale: Existing canonical Feature Service rolling window.
+  - parameter: sequence_horizon_candidates_minutes
+    value: [30, 60, 120]
+    provenance: RESEARCH_DESIGN
+    rationale: Preserve 6, 12, and 24 canonical five-minute windows for later evaluation.
+  - parameter: pilot_tenant_user_counts
+    value: reduced
+    provenance: PILOT_SCALING
+    rationale: Measure generator throughput and distributions before freezing final 20-800-user profiles.
+  - parameter: daily_login_probability
+    value: [0.68, 0.94]
+    provenance: SIMULATION_PRIOR
+    rationale: Produce varied benign activity; not a measured real-world prevalence.
+  - parameter: password_mistake_probability
+    value: [0.025, 0.10]
+    provenance: SIMULATION_PRIOR
+    rationale: Preserve benign overlap with failure and success-transition evidence.
+  - parameter: simulation_start
+    value: 2026-01-01T00:00:00Z
+    provenance: RESEARCH_DESIGN
+    rationale: Fixed timezone-aware logical clock independent of generation wall time.

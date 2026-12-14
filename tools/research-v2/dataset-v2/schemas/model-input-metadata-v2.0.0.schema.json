@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sentinel-x:security-telemetry-v2:model-input-metadata:2.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model_input_id", "opportunity_id", "representation_version", "feature_schema_version", "view_type", "context_start", "context_end", "target_start", "target_end", "forecast_fixed_time", "score_available_time", "values", "availability_masks", "time_offsets"],
+  "properties": {
+    "model_input_id": {"type": "string", "format": "uuid"},
+    "opportunity_id": {"type": "string", "format": "uuid"},
+    "representation_version": {"const": "behavioral-multivariate-v2.0.0"},
+    "feature_schema_version": {"type": "string", "minLength": 1},
+    "view_type": {"enum": ["TENANT", "SOURCE", "ACTOR", "SERVICE"]},
+    "context_start": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"},
+    "context_end": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"},
+    "target_start": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"},
+    "target_end": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"},
+    "forecast_fixed_time": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"},
+    "score_available_time": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"},
+    "values": {"type": "array", "minItems": 60, "maxItems": 60},
+    "availability_masks": {"type": "array", "minItems": 60, "maxItems": 60},
+    "time_offsets": {"type": "array", "minItems": 60, "maxItems": 60}
+  }
+}

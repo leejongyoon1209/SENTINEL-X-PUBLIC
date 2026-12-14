@@ -1,0 +1,21 @@
+dataset_name: behavioral-auth-pilot-v1
+dataset_version: pilot-v1
+seed: 81001
+simulation_start: 2026-01-01T00:00:00Z
+days: 7
+feature_window_minutes: 5
+daily_login_probability: [0.68, 0.94]
+password_mistake_probability: [0.025, 0.10]
+tenants:
+  - {name: small-office-a, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 12}
+  - {name: small-hybrid-a, size_class: SMALL, work_style: HYBRID, user_count: 12}
+  - {name: small-remote-a, size_class: SMALL, work_style: REMOTE_CENTRIC, user_count: 12}
+  - {name: small-office-b, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 14}
+  - {name: medium-hybrid-a, size_class: MEDIUM, work_style: HYBRID, user_count: 24}
+  - {name: medium-remote-a, size_class: MEDIUM, work_style: REMOTE_CENTRIC, user_count: 24}
+  - {name: medium-office-a, size_class: MEDIUM, work_style: OFFICE_CENTRIC, user_count: 28}
+  - {name: medium-hybrid-b, size_class: MEDIUM, work_style: HYBRID, user_count: 28}
+  - {name: large-remote-a, size_class: LARGE, work_style: REMOTE_CENTRIC, user_count: 40}
+  - {name: large-office-a, size_class: LARGE, work_style: OFFICE_CENTRIC, user_count: 44}
+  - {name: large-hybrid-a, size_class: LARGE, work_style: HYBRID, user_count: 44}
+  - {name: large-remote-b, size_class: LARGE, work_style: REMOTE_CENTRIC, user_count: 48}

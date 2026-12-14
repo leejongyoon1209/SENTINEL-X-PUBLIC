@@ -1,0 +1,219 @@
+{
+  "arms": [
+    {
+      "alert": "ALERT",
+      "method": "point_absolute",
+      "modelId": "pretrained",
+      "score": 1.6869360567455645,
+      "sourceScores": {
+        "APPLICATION": 0.009054189539124822,
+        "AUTH": 0.01062949878483181,
+        "DATABASE": 2.340726009461499,
+        "HTTP_REQUEST": 3.332010811201426,
+        "HTTP_RESPONSE": 2.742259774740941
+      },
+      "threshold": 0.7429757066789509,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "interval_excess",
+      "modelId": "pretrained",
+      "score": 1.2481298235672849,
+      "sourceScores": {
+        "APPLICATION": 0.0,
+        "AUTH": 0.00021834933764632762,
+        "DATABASE": 1.71089266139599,
+        "HTTP_REQUEST": 2.3763210187810393,
+        "HTTP_RESPONSE": 2.153217088321749
+      },
+      "threshold": 0.45321269737724396,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "point_absolute",
+      "modelId": "lora222700",
+      "score": 1.6862334071480354,
+      "sourceScores": {
+        "APPLICATION": 0.009054189539124822,
+        "AUTH": 0.012361384871323404,
+        "DATABASE": 2.334210975334686,
+        "HTTP_REQUEST": 3.3313963126098725,
+        "HTTP_RESPONSE": 2.744144173385171
+      },
+      "threshold": 0.7421956305640841,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "interval_excess",
+      "modelId": "lora222700",
+      "score": 1.1979684631818097,
+      "sourceScores": {
+        "APPLICATION": 0.0019906009428882054,
+        "AUTH": 0.00021834933764632762,
+        "DATABASE": 1.6454721585101675,
+        "HTTP_REQUEST": 2.256382270679541,
+        "HTTP_RESPONSE": 2.085778936438806
+      },
+      "threshold": 0.3558249223525814,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "point_absolute",
+      "modelId": "timesfm_native",
+      "score": 1.6880026110043396,
+      "sourceScores": {
+        "APPLICATION": 0.005906068933398318,
+        "AUTH": 0.0018173114765308385,
+        "DATABASE": 2.373309268056353,
+        "HTTP_REQUEST": 3.342789202953258,
+        "HTTP_RESPONSE": 2.716191203602157
+      },
+      "threshold": 0.8293885681783367,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "interval_excess",
+      "modelId": "timesfm_native",
+      "score": 1.4522642407512338,
+      "sourceScores": {
+        "APPLICATION": 0.0,
+        "AUTH": 0.0,
+        "DATABASE": 2.027452510733883,
+        "HTTP_REQUEST": 2.8503352198207264,
+        "HTTP_RESPONSE": 2.3835334732015596
+      },
+      "threshold": 0.38178412381902044,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "point_absolute",
+      "modelId": "transformer_base",
+      "score": 1.6931453948847999,
+      "sourceScores": {
+        "APPLICATION": 0.011431292695502705,
+        "AUTH": 0.008808555906372528,
+        "DATABASE": 2.3791202000397775,
+        "HTTP_REQUEST": 3.3478660316218645,
+        "HTTP_RESPONSE": 2.718500894160482
+      },
+      "threshold": 0.8350294621946812,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "UNAVAILABLE",
+      "method": "interval_excess",
+      "modelId": "transformer_base",
+      "score": null,
+      "sourceScores": {},
+      "threshold": 0.4120784305499302,
+      "unavailableReason": "NATIVE_QUANTILE_ORDER_INVALID_NO_SORT_OR_INTERPOLATION",
+      "validTargetFeatures": null
+    },
+    {
+      "alert": "ALERT",
+      "method": "point_absolute",
+      "modelId": "transformer_lora_normal",
+      "score": 1.6813923893166876,
+      "sourceScores": {
+        "APPLICATION": 0.0025473053226061624,
+        "AUTH": 0.0025030009807826977,
+        "DATABASE": 2.3678024624738505,
+        "HTTP_REQUEST": 3.3285218446147353,
+        "HTTP_RESPONSE": 2.7055873331914637
+      },
+      "threshold": 0.829131632779009,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "interval_excess",
+      "modelId": "transformer_lora_normal",
+      "score": 1.478057874994247,
+      "sourceScores": {
+        "APPLICATION": 0.0,
+        "AUTH": 0.0,
+        "DATABASE": 2.0658158427691626,
+        "HTTP_REQUEST": 2.9079747751048646,
+        "HTTP_RESPONSE": 2.4164987570972087
+      },
+      "threshold": 0.4092397081958315,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "CLEAR",
+      "method": "point_absolute",
+      "modelId": "toto2_22m",
+      "score": 17689.87436012755,
+      "sourceScores": {
+        "APPLICATION": 0.00021419618859356028,
+        "AUTH": 0.0014132070194169835,
+        "DATABASE": 45278.61042498464,
+        "HTTP_REQUEST": 3.3393807064998087,
+        "HTTP_RESPONSE": 43167.420367543404
+      },
+      "threshold": 51392.69965212875,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "interval_excess",
+      "modelId": "toto2_22m",
+      "score": 0.7078527244901623,
+      "sourceScores": {
+        "APPLICATION": 0.0,
+        "AUTH": 0.0,
+        "DATABASE": 0.8215297502954487,
+        "HTTP_REQUEST": 1.5218245258373182,
+        "HTTP_RESPONSE": 1.1959093463180448
+      },
+      "threshold": 0.6776468017974496,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    },
+    {
+      "alert": "ALERT",
+      "method": "point_absolute",
+      "modelId": "last_valid_observation",
+      "score": 1.6850326673718576,
+      "sourceScores": {
+        "APPLICATION": 0.0,
+        "AUTH": 0.0,
+        "DATABASE": 2.36768816295044,
+        "HTTP_REQUEST": 3.3449482047716597,
+        "HTTP_RESPONSE": 2.712526969137188
+      },
+      "threshold": 0.8292835865797865,
+      "unavailableReason": null,
+      "validTargetFeatures": 15
+    }
+  ],
+  "campaignLinkStatus": "NONE_RESEARCH_ONLY",
+  "caseId": "1ccc6a6c-584d-4fbb-a7b0-a87898556512",
+  "caseLabel": "N_R2",
+  "caseRole": "DEVELOPMENT_NORMAL",
+  "llmExplanationStatus": "NOT_EVALUATED",
+  "mode": "SAVED_RESEARCH_REPLAY",
+  "operationalAuthority": false,
+  "qualifiedReceiptSha256": "c80622484f3ece4ca4d1c877410c60cec6e6d364e51ea1df313f527905c7e941",
+  "responseLinkStatus": "NONE_RESEARCH_ONLY",
+  "riskLinkStatus": "NONE_RESEARCH_ONLY",
+  "sourceBundleSha256": "3eff290d37917931f0e438e64be78db0232ff0d645aabef210d430975ec2e0ec",
+  "sourceScoreReceiptSha256": "ce6319aae4c1c2f6fe9436186e59abe43f3bce1e3bcc1d5c52b276ca9bac8d63",
+  "version": "research-replay-v1"
+}

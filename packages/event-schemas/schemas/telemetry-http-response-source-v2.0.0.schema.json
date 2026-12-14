@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://sentinel-x.local/schemas/telemetry-http-response-source-v2.0.0.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["source_schema_name", "source_schema_version", "telemetry_source", "event_id", "event_time", "capture_point", "availability", "correlation", "pseudonym_contexts", "payload"],
+  "properties": {
+    "source_schema_name": {"const": "sentinel.telemetry.source.http-response"}, "source_schema_version": {"const": "2.0.0"}, "telemetry_source": {"const": "HTTP_RESPONSE"},
+    "event_id": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/uuid"}, "event_time": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"},
+    "capture_point": {"enum": ["APP_EGRESS", "EDGE_EGRESS"]}, "availability": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/availability"},
+    "correlation": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlation"}, "pseudonym_contexts": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/pseudonymContexts"}, "payload": {"$ref": "#/$defs/payload"}
+  },
+  "allOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlationContextBinding"}],
+  "$defs": {"payload": {"type": "object", "additionalProperties": false,
+    "required": ["status_code", "status_class", "response_bytes", "measurement_basis", "measurement_complete", "latency_micros", "completion_state", "error_category"],
+    "properties": {
+      "status_code": {"anyOf": [{"type": "integer", "minimum": 100, "maximum": 599}, {"type": "null"}]}, "status_class": {"enum": ["INFORMATIONAL", "SUCCESS", "REDIRECTION", "CLIENT_ERROR", "SERVER_ERROR", null]},
+      "response_bytes": {"type": "integer", "minimum": 0}, "measurement_basis": {"const": "APP_WRITTEN_BYTES"}, "measurement_complete": {"type": "boolean"}, "latency_micros": {"type": "integer", "minimum": 0},
+      "completion_state": {"enum": ["COMPLETED", "TIMEOUT", "ABORTED", "EXCEPTION"]}, "error_category": {"anyOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/controlled"}, {"type": "null"}]}
+    }
+  }}
+}

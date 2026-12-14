@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/authentication-application-event.schema.json",
+  "title": "NEXUS-HR Authentication Application Event v1",
+  "allOf": [
+    {"$ref": "https://sentinel-x.local/schemas/common-event-envelope.schema.json"},
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {"enum": ["AUTHENTICATION_ATTEMPT", "AUTHENTICATION_SUCCESS", "AUTHENTICATION_FAILURE", "SESSION_CREATED", "TOKEN_ISSUED", "TOKEN_REFRESHED", "TOKEN_REVOKED"]},
+        "schema_name": {"const": "nexus.authentication.application-event"},
+        "schema_version": {"const": 1},
+        "source_service": {"const": "nexus-hr"},
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "login_identifier_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "reason": {"enum": ["INVALID_CREDENTIALS", "ACCOUNT_DISABLED", "ACCOUNT_LOCKED", "TENANT_INACTIVE", "LOGOUT", "MANUAL"]},
+            "role": {"enum": ["EMPLOYEE", "MANAGER", "HR_ADMIN", "SYSTEM_ADMIN"]},
+            "token_types": {"type": "array", "items": {"enum": ["ACCESS", "REFRESH"]}, "minItems": 1, "uniqueItems": true},
+            "access_expires_at": {"type": "string", "format": "date-time"},
+            "refresh_expires_at": {"type": "string", "format": "date-time"},
+            "rotation": {"const": "REFRESH_TOKEN_ROTATED"}
+          }
+        }
+      },
+      "required": ["payload"],
+      "allOf": [
+        {"if": {"type": "object", "properties": {"event_type": {"const": "AUTHENTICATION_ATTEMPT"}}}, "then": {"type": "object", "properties": {"payload": {"type": "object", "required": ["login_identifier_hash"]}}}},
+        {"if": {"type": "object", "properties": {"event_type": {"const": "AUTHENTICATION_SUCCESS"}}}, "then": {"type": "object", "required": ["tenant_id", "user_id", "session_id"], "properties": {"payload": {"type": "object", "required": ["role"]}}}},
+        {"if": {"type": "object", "properties": {"event_type": {"const": "AUTHENTICATION_FAILURE"}}}, "then": {"type": "object", "properties": {"payload": {"type": "object", "required": ["reason"]}}}},
+        {"if": {"type": "object", "properties": {"event_type": {"const": "SESSION_CREATED"}}}, "then": {"type": "object", "required": ["tenant_id", "user_id", "session_id"]}},
+        {"if": {"type": "object", "properties": {"event_type": {"const": "TOKEN_ISSUED"}}}, "then": {"type": "object", "required": ["tenant_id", "user_id", "session_id"], "properties": {"payload": {"type": "object", "required": ["token_types", "access_expires_at", "refresh_expires_at"]}}}},
+        {"if": {"type": "object", "properties": {"event_type": {"const": "TOKEN_REFRESHED"}}}, "then": {"type": "object", "required": ["tenant_id", "user_id", "session_id"], "properties": {"payload": {"type": "object", "required": ["rotation"]}}}},
+        {"if": {"type": "object", "properties": {"event_type": {"const": "TOKEN_REVOKED"}}}, "then": {"type": "object", "required": ["tenant_id", "user_id", "session_id"], "properties": {"payload": {"type": "object", "required": ["reason"]}}}}
+      ]
+    }
+  ]
+}

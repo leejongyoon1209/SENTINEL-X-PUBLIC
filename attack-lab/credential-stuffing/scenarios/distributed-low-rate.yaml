@@ -1,0 +1,20 @@
+scenario_id: CS-DISTRIBUTED-001
+description: Ten documentation-range sources distribute low-rate failures across many synthetic accounts.
+ground_truth: CREDENTIAL_STUFFING
+window_seconds: 300
+seed: 21004
+accounts:
+  count: 40
+  identifier_template: synthetic-user-{index}@example.test
+sources:
+  count: 10
+  addresses: [203.0.113.40, 203.0.113.41, 203.0.113.42, 203.0.113.43, 203.0.113.44, 203.0.113.45, 203.0.113.46, 203.0.113.47, 203.0.113.48, 203.0.113.49]
+attempts:
+  total: 60
+  failures: 56
+  successes: 4
+  max_per_source: 6
+  schedule: {strategy: SEEDED_ROUND_ROBIN, start_offset_ms: 0, interval_ms: 5000}
+expected:
+  classification: POSITIVE
+  signals: [tenant_wide_account_spread, many_sources, aggregate_failure_ratio_above_90_percent]

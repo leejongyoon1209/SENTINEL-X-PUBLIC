@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/telemetry-auth-source-v2.0.0.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source_schema_name", "source_schema_version", "telemetry_source", "event_id", "event_time", "capture_point", "availability", "correlation", "pseudonym_contexts", "payload"],
+  "properties": {
+    "source_schema_name": {"const": "sentinel.telemetry.source.auth"},
+    "source_schema_version": {"const": "2.0.0"},
+    "telemetry_source": {"const": "AUTH"},
+    "event_id": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/uuid"},
+    "event_time": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"},
+    "capture_point": {"const": "AUTHENTICATION_SERVICE"},
+    "availability": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/availability"},
+    "correlation": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlation"},
+    "pseudonym_contexts": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/pseudonymContexts"},
+    "payload": {"$ref": "#/$defs/payload"}
+  },
+  "allOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlationContextBinding"}],
+  "$defs": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auth_event_type", "auth_result", "failure_category", "auth_method", "role"],
+      "properties": {
+        "auth_event_type": {"enum": ["AUTHENTICATION_ATTEMPT", "AUTHENTICATION_SUCCESS", "AUTHENTICATION_FAILURE", "SESSION_CREATED", "TOKEN_ISSUED", "TOKEN_REFRESHED", "TOKEN_REVOKED"]},
+        "auth_result": {"enum": ["SUCCESS", "FAILURE", null]},
+        "failure_category": {"enum": ["BAD_CREDENTIALS", "ACCOUNT_NOT_ELIGIBLE", "TENANT_NOT_ELIGIBLE", "REQUEST_REJECTED", "UNKNOWN", null]},
+        "auth_method": {"enum": ["PASSWORD", "REFRESH_TOKEN", "SESSION", "UNKNOWN"]},
+        "role": {"anyOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/controlled"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {"if": {"properties": {"auth_event_type": {"const": "AUTHENTICATION_SUCCESS"}}}, "then": {"properties": {"auth_result": {"const": "SUCCESS"}, "failure_category": {"type": "null"}}}},
+        {"if": {"properties": {"auth_event_type": {"const": "AUTHENTICATION_FAILURE"}}}, "then": {"properties": {"auth_result": {"const": "FAILURE"}, "failure_category": {"type": "string"}}}},
+        {"if": {"properties": {"auth_event_type": {"const": "AUTHENTICATION_ATTEMPT"}}}, "then": {"properties": {"auth_result": {"type": "null"}, "failure_category": {"type": "null"}}}}
+      ]
+    }
+  }
+}

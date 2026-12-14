@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/telemetry-source-common-v2.0.0.schema.json",
+  "$defs": {
+    "uuid": {"type": "string", "format": "uuid"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"},
+    "requestId": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "pseudonym": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "controlled": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$"},
+    "availability": {"enum": ["OBSERVED", "OBSERVED_EMPTY", "NOT_INSTRUMENTED", "NOT_APPLICABLE", "FAILED_COLLECTION", "CENSORED_BY_CONTROL", "LATE_OR_DROPPED", "UNKNOWN"]},
+    "capturePoint": {"enum": ["EDGE_INGRESS", "APP_INGRESS", "AUTHENTICATION_SERVICE", "APPLICATION_SERVICE", "JDBC_EXECUTION", "APP_EGRESS", "EDGE_EGRESS", "SERVICE_RESOURCE_SAMPLER"]},
+    "pseudonymContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key_version", "key_epoch"],
+      "properties": {
+        "key_version": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,32}$"},
+        "key_epoch": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"}
+      }
+    },
+    "correlation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "trace_id", "tenant_id", "actor_id", "account_key", "session_id", "source_id", "service_id", "operation_id", "instance_id"],
+      "properties": {
+        "request_id": {"anyOf": [{"$ref": "#/$defs/requestId"}, {"type": "null"}]},
+        "trace_id": {"type": ["string", "null"], "pattern": "^[0-9a-f]{32}$"},
+        "tenant_id": {"anyOf": [{"$ref": "#/$defs/uuid"}, {"type": "null"}]},
+        "actor_id": {"anyOf": [{"$ref": "#/$defs/pseudonym"}, {"type": "null"}]},
+        "account_key": {"anyOf": [{"$ref": "#/$defs/pseudonym"}, {"type": "null"}]},
+        "session_id": {"anyOf": [{"$ref": "#/$defs/uuid"}, {"type": "null"}]},
+        "source_id": {"anyOf": [{"$ref": "#/$defs/pseudonym"}, {"type": "null"}]},
+        "service_id": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+        "operation_id": {"anyOf": [{"$ref": "#/$defs/uuid"}, {"type": "null"}]},
+        "instance_id": {"anyOf": [{"$ref": "#/$defs/pseudonym"}, {"type": "null"}]}
+      }
+    },
+    "pseudonymContexts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "actor", "account", "instance"],
+      "properties": {
+        "source": {"anyOf": [{"$ref": "#/$defs/pseudonymContext"}, {"type": "null"}]},
+        "actor": {"anyOf": [{"$ref": "#/$defs/pseudonymContext"}, {"type": "null"}]},
+        "account": {"anyOf": [{"$ref": "#/$defs/pseudonymContext"}, {"type": "null"}]},
+        "instance": {"anyOf": [{"$ref": "#/$defs/pseudonymContext"}, {"type": "null"}]}
+      }
+    },
+    "correlationContextBinding": {
+      "allOf": [
+        {"if": {"type": "object", "properties": {"correlation": {"type": "object", "properties": {"source_id": {"type": "null"}}}}}, "then": {"type": "object", "properties": {"pseudonym_contexts": {"type": "object", "properties": {"source": {"type": "null"}}}}}, "else": {"type": "object", "properties": {"pseudonym_contexts": {"type": "object", "properties": {"source": {"$ref": "#/$defs/pseudonymContext"}}}}}},
+        {"if": {"type": "object", "properties": {"correlation": {"type": "object", "properties": {"actor_id": {"type": "null"}}}}}, "then": {"type": "object", "properties": {"pseudonym_contexts": {"type": "object", "properties": {"actor": {"type": "null"}}}}}, "else": {"type": "object", "properties": {"pseudonym_contexts": {"type": "object", "properties": {"actor": {"$ref": "#/$defs/pseudonymContext"}}}}}},
+        {"if": {"type": "object", "properties": {"correlation": {"type": "object", "properties": {"account_key": {"type": "null"}}}}}, "then": {"type": "object", "properties": {"pseudonym_contexts": {"type": "object", "properties": {"account": {"type": "null"}}}}}, "else": {"type": "object", "properties": {"pseudonym_contexts": {"type": "object", "properties": {"account": {"$ref": "#/$defs/pseudonymContext"}}}}}},
+        {"if": {"type": "object", "properties": {"correlation": {"type": "object", "properties": {"instance_id": {"type": "null"}}}}}, "then": {"type": "object", "properties": {"pseudonym_contexts": {"type": "object", "properties": {"instance": {"type": "null"}}}}}, "else": {"type": "object", "properties": {"pseudonym_contexts": {"type": "object", "properties": {"instance": {"$ref": "#/$defs/pseudonymContext"}}}}}}
+      ]
+    }
+  }
+}

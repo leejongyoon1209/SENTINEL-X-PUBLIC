@@ -1,0 +1,23 @@
+{
+  "event_id": "21000000-0000-5000-8000-000000000001",
+  "event_type": "AUTHENTICATION_BEHAVIOR_FEATURE_SNAPSHOT",
+  "schema_name": "sentinel.authentication-behavior.feature-snapshot",
+  "schema_version": 1,
+  "occurred_at": "2026-08-08T05:00:00Z",
+  "computed_at": "2026-08-08T05:00:01Z",
+  "source_event_id": "20000000-0000-0000-0000-000000000003",
+  "request_id": "req-v2-2",
+  "trace_id": null,
+  "tenant_id": "40000000-0000-0000-0000-000000000001",
+  "source_ip": "198.51.100.30",
+  "account_correlation_key_version": "v1",
+  "account_correlation_key": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "authentication_result": "FAILURE",
+  "failure_category": "BAD_CREDENTIALS",
+  "window_seconds": 300,
+  "source_service": "feature-service",
+  "environment": "test",
+  "source_features": {"auth_attempt_count_5m": 36, "failed_login_count_5m": 36, "successful_login_count_5m": 0, "unique_accounts_attempted_5m": 30, "unique_accounts_failed_5m": 30, "failure_rate_5m": 1.0, "attempt_velocity_5m": 7.2},
+  "tenant_features": {"tenant_auth_attempt_count_5m": 36, "tenant_failed_login_count_5m": 36, "tenant_successful_login_count_5m": 0, "tenant_unique_failed_accounts_5m": 30, "tenant_unique_failure_sources_5m": 1, "tenant_failure_rate_5m": 1.0},
+  "account_transition_features": {"recent_failure_count_before_success": 0, "success_after_failure": false}
+}

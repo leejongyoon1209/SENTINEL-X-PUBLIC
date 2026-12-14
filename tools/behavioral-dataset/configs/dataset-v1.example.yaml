@@ -1,0 +1,14 @@
+# Design stub only. Final benchmark parameters and fresh seeds are intentionally not frozen.
+dataset_name: behavioral-auth-dataset-v1
+dataset_version: dataset-v1-design-stub
+seed: 999999
+simulation_start: 2027-01-01T00:00:00Z
+days: 35
+feature_window_minutes: 5
+daily_login_probability: [0.0, 1.0]
+password_mistake_probability: [0.0, 1.0]
+tenants:
+  - name: design-only-small
+    size_class: SMALL
+    work_style: HYBRID
+    user_count: 20

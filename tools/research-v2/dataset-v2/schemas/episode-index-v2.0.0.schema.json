@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "urn:sentinel-x:security-telemetry-v2:episode-index:2.0.0",
+  "type": "object", "additionalProperties": false,
+  "required": ["episode_id", "condition_id", "execution_mode", "episode_start", "episode_end", "affected_scope_type", "affected_scope_key", "assigned_intent", "effect_verification_state", "censor_time"],
+  "properties": {"episode_id": {"type": "string", "format": "uuid"}, "condition_id": {"enum": ["V2-F1-CRED", "V2-F2-ENUM", "V2-F3-SQLI", "V2-F5-RESOURCE", "V2-F6-VALID-BULK", null]}, "execution_mode": {"type": "string"}, "episode_start": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "episode_end": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}, "affected_scope_type": {"enum": ["TENANT", "SOURCE", "ACTOR", "SERVICE"]}, "affected_scope_key": {"type": "string"}, "assigned_intent": {"type": "string"}, "effect_verification_state": {"type": "string"}, "censor_time": {"type": ["string", "null"], "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"}}
+}

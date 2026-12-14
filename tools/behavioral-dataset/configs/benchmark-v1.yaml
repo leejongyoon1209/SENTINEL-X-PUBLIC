@@ -1,0 +1,79 @@
+simulation:
+  dataset_name: behavioral-auth-v1
+  dataset_version: behavioral-auth-v1
+  seed: 181001
+  simulation_start: 2026-02-01T00:00:00Z
+  days: 35
+  feature_window_minutes: 5
+  daily_login_probability: [0.72, 0.92]
+  password_mistake_probability: [0.03, 0.10]
+  max_remote_sources_per_tenant: 12
+  tenants:
+      - {name: v1-dev-01, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 18}
+      - {name: v1-dev-02, size_class: SMALL, work_style: HYBRID, user_count: 18}
+      - {name: v1-dev-03, size_class: SMALL, work_style: REMOTE_CENTRIC, user_count: 18}
+      - {name: v1-dev-04, size_class: MEDIUM, work_style: OFFICE_CENTRIC, user_count: 24}
+      - {name: v1-dev-05, size_class: MEDIUM, work_style: HYBRID, user_count: 24}
+      - {name: v1-dev-06, size_class: MEDIUM, work_style: REMOTE_CENTRIC, user_count: 24}
+      - {name: v1-dev-07, size_class: LARGE, work_style: OFFICE_CENTRIC, user_count: 30}
+      - {name: v1-dev-08, size_class: LARGE, work_style: HYBRID, user_count: 30}
+      - {name: v1-dev-09, size_class: LARGE, work_style: REMOTE_CENTRIC, user_count: 30}
+      - {name: v1-dev-10, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 18}
+      - {name: v1-dev-11, size_class: SMALL, work_style: HYBRID, user_count: 18}
+      - {name: v1-dev-12, size_class: SMALL, work_style: REMOTE_CENTRIC, user_count: 18}
+      - {name: v1-dev-13, size_class: MEDIUM, work_style: OFFICE_CENTRIC, user_count: 24}
+      - {name: v1-dev-14, size_class: MEDIUM, work_style: HYBRID, user_count: 24}
+      - {name: v1-dev-15, size_class: MEDIUM, work_style: REMOTE_CENTRIC, user_count: 24}
+      - {name: v1-dev-16, size_class: LARGE, work_style: OFFICE_CENTRIC, user_count: 30}
+      - {name: v1-dev-17, size_class: LARGE, work_style: HYBRID, user_count: 30}
+      - {name: v1-dev-18, size_class: LARGE, work_style: REMOTE_CENTRIC, user_count: 30}
+      - {name: v1-dev-19, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 18}
+      - {name: v1-dev-20, size_class: SMALL, work_style: HYBRID, user_count: 18}
+      - {name: v1-dev-21, size_class: SMALL, work_style: REMOTE_CENTRIC, user_count: 18}
+      - {name: v1-dev-22, size_class: MEDIUM, work_style: OFFICE_CENTRIC, user_count: 24}
+      - {name: v1-dev-23, size_class: MEDIUM, work_style: HYBRID, user_count: 24}
+      - {name: v1-dev-24, size_class: MEDIUM, work_style: REMOTE_CENTRIC, user_count: 24}
+      - {name: v1-dev-25, size_class: LARGE, work_style: OFFICE_CENTRIC, user_count: 30}
+      - {name: v1-dev-26, size_class: LARGE, work_style: HYBRID, user_count: 30}
+      - {name: v1-dev-27, size_class: LARGE, work_style: REMOTE_CENTRIC, user_count: 30}
+      - {name: v1-dev-28, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 18}
+      - {name: v1-dev-29, size_class: SMALL, work_style: HYBRID, user_count: 18}
+      - {name: v1-dev-30, size_class: SMALL, work_style: REMOTE_CENTRIC, user_count: 18}
+      - {name: v1-dev-31, size_class: MEDIUM, work_style: OFFICE_CENTRIC, user_count: 24}
+      - {name: v1-dev-32, size_class: MEDIUM, work_style: HYBRID, user_count: 24}
+      - {name: v1-dev-33, size_class: MEDIUM, work_style: REMOTE_CENTRIC, user_count: 24}
+      - {name: v1-dev-34, size_class: LARGE, work_style: OFFICE_CENTRIC, user_count: 30}
+      - {name: v1-dev-35, size_class: LARGE, work_style: HYBRID, user_count: 30}
+      - {name: v1-dev-36, size_class: LARGE, work_style: REMOTE_CENTRIC, user_count: 30}
+      - {name: v1-dev-37, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 18}
+      - {name: v1-dev-38, size_class: SMALL, work_style: HYBRID, user_count: 18}
+      - {name: v1-dev-39, size_class: SMALL, work_style: REMOTE_CENTRIC, user_count: 18}
+      - {name: v1-dev-40, size_class: MEDIUM, work_style: OFFICE_CENTRIC, user_count: 24}
+      - {name: v1-dev-41, size_class: MEDIUM, work_style: HYBRID, user_count: 24}
+      - {name: v1-dev-42, size_class: MEDIUM, work_style: REMOTE_CENTRIC, user_count: 24}
+      - {name: v1-dev-43, size_class: LARGE, work_style: OFFICE_CENTRIC, user_count: 30}
+      - {name: v1-dev-44, size_class: LARGE, work_style: HYBRID, user_count: 30}
+      - {name: v1-dev-45, size_class: LARGE, work_style: REMOTE_CENTRIC, user_count: 30}
+      - {name: v1-dev-46, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 18}
+      - {name: v1-dev-47, size_class: SMALL, work_style: HYBRID, user_count: 18}
+      - {name: v1-dev-48, size_class: SMALL, work_style: REMOTE_CENTRIC, user_count: 18}
+      - {name: v1-holdout-49, size_class: MEDIUM, work_style: OFFICE_CENTRIC, user_count: 24}
+      - {name: v1-holdout-50, size_class: MEDIUM, work_style: HYBRID, user_count: 24}
+      - {name: v1-holdout-51, size_class: MEDIUM, work_style: REMOTE_CENTRIC, user_count: 24}
+      - {name: v1-holdout-52, size_class: LARGE, work_style: OFFICE_CENTRIC, user_count: 30}
+      - {name: v1-holdout-53, size_class: LARGE, work_style: HYBRID, user_count: 30}
+      - {name: v1-holdout-54, size_class: LARGE, work_style: REMOTE_CENTRIC, user_count: 30}
+      - {name: v1-holdout-55, size_class: SMALL, work_style: OFFICE_CENTRIC, user_count: 18}
+      - {name: v1-holdout-56, size_class: SMALL, work_style: HYBRID, user_count: 18}
+      - {name: v1-holdout-57, size_class: SMALL, work_style: REMOTE_CENTRIC, user_count: 18}
+      - {name: v1-holdout-58, size_class: MEDIUM, work_style: OFFICE_CENTRIC, user_count: 24}
+      - {name: v1-holdout-59, size_class: MEDIUM, work_style: HYBRID, user_count: 24}
+      - {name: v1-holdout-60, size_class: MEDIUM, work_style: REMOTE_CENTRIC, user_count: 24}
+development_tenant_count: 48
+holdout_tenant_count: 12
+valid_episodes_per_condition: 120
+hard_negative_episodes_per_scenario: 48
+attack_seed: 181101
+hard_negative_seed: 181201
+pilot_seeds: [81001]
+sequence_horizons: [6, 12, 24]

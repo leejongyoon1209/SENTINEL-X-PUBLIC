@@ -1,0 +1,19 @@
+scenario_id: CS-STUFFING-001
+description: One documentation-range source attempts many distinct synthetic accounts at high velocity.
+ground_truth: CREDENTIAL_STUFFING
+window_seconds: 120
+seed: 21003
+accounts:
+  count: 30
+  identifier_template: synthetic-user-{index}@example.test
+sources:
+  count: 1
+  addresses: [198.51.100.30]
+attempts:
+  total: 36
+  failures: 36
+  successes: 0
+  schedule: {strategy: SEEDED_ROUND_ROBIN, start_offset_ms: 0, interval_ms: 3000}
+expected:
+  classification: POSITIVE
+  signals: [high_account_spread, high_failure_ratio, high_velocity, concentrated_source]

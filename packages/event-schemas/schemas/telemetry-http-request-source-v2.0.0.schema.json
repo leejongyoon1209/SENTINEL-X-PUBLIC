@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel-x.local/schemas/telemetry-http-request-source-v2.0.0.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["source_schema_name", "source_schema_version", "telemetry_source", "event_id", "event_time", "capture_point", "availability", "correlation", "pseudonym_contexts", "payload"],
+  "properties": {
+    "source_schema_name": {"const": "sentinel.telemetry.source.http-request"}, "source_schema_version": {"const": "2.0.0"}, "telemetry_source": {"const": "HTTP_REQUEST"},
+    "event_id": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/uuid"}, "event_time": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"},
+    "capture_point": {"enum": ["EDGE_INGRESS", "APP_INGRESS"]}, "availability": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/availability"},
+    "correlation": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlation"}, "pseudonym_contexts": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/pseudonymContexts"}, "payload": {"$ref": "#/$defs/payload"}
+  },
+  "allOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlationContextBinding"}],
+  "$defs": {"payload": {
+    "type": "object", "additionalProperties": false,
+    "required": ["method", "route_template", "request_bytes", "measurement_basis", "measurement_complete", "parameter_parse_state", "parameter_metadata"],
+    "properties": {
+      "method": {"enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "OTHER"]},
+      "route_template": {"type": "string", "pattern": "^/[A-Za-z0-9_{}./:-]{0,255}$"},
+      "request_bytes": {"type": "integer", "minimum": 0}, "measurement_basis": {"const": "APP_CONSUMED_BYTES"}, "measurement_complete": {"type": "boolean"},
+      "parameter_parse_state": {"enum": ["OBSERVED", "NOT_APPLICABLE", "FAILED_COLLECTION"]},
+      "parameter_metadata": {"anyOf": [{"$ref": "#/$defs/parameterMetadata"}, {"type": "null"}]}
+    }
+  }, "parameterMetadata": {
+    "type": "object", "additionalProperties": false,
+    "required": ["count", "count_overflow", "non_empty_count", "min_length", "median_length", "max_length", "total_length", "total_length_overflow", "character_class_counts"],
+    "properties": {
+      "count": {"type": "integer", "minimum": 0, "maximum": 64}, "count_overflow": {"type": "boolean"}, "non_empty_count": {"type": "integer", "minimum": 0, "maximum": 64},
+      "min_length": {"type": "integer", "minimum": 0, "maximum": 4096}, "median_length": {"type": "integer", "minimum": 0, "maximum": 4096}, "max_length": {"type": "integer", "minimum": 0, "maximum": 4096},
+      "total_length": {"type": "integer", "minimum": 0, "maximum": 65536}, "total_length_overflow": {"type": "boolean"},
+      "character_class_counts": {"type": "object", "additionalProperties": false, "required": ["alpha", "digit", "whitespace", "symbol"], "properties": {"alpha": {"type": "integer", "minimum": 0, "maximum": 65536}, "digit": {"type": "integer", "minimum": 0, "maximum": 65536}, "whitespace": {"type": "integer", "minimum": 0, "maximum": 65536}, "symbol": {"type": "integer", "minimum": 0, "maximum": 65536}}}
+    }
+  }}
+}

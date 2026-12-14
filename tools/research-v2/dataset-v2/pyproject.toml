@@ -1,0 +1,36 @@
+[project]
+name = "sentinel-research-dataset-v2"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+  "jsonschema>=4.26,<5",
+  "numpy>=2.3,<3",
+  "pyarrow==24.0.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.0.3,<10",
+  "ruff>=0.11,<1",
+  "mypy>=1.15,<2",
+  "types-jsonschema>=4.26,<5",
+]
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+addopts = ["--basetemp=.pytest-tmp", "-p", "no:cacheprovider"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["jsonschema.*"]
+ignore_missing_imports = true

@@ -1,0 +1,1 @@
+{"event_id":"evt-002","event_type":"http.request","schema_name":"common-event-envelope","schema_version":1,"occurred_at":"not-a-date","ingested_at":"2026-08-04T07:00:01Z","source_service":"nexus-hr","environment":"local","unexpected":true}

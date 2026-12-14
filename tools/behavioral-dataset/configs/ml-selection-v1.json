@@ -1,0 +1,23 @@
+{
+  "selection_method": "minimum final benign validation reconstruction loss; Isolation Forest uses the predeclared shortest operational horizon",
+  "test_metrics_used_for_selection": false,
+  "models": {
+    "isolation_forest": {
+      "source_horizon": 6,
+      "tenant_horizon": 6,
+      "reason": "predeclared current-context temporal baseline with lowest context and operational complexity"
+    },
+    "lstm_autoencoder": {
+      "source_horizon": 12,
+      "tenant_horizon": 6,
+      "source_validation_losses": {"6": 0.9376277923583984, "12": 0.8170226216316223, "24": 0.8961161971092224},
+      "tenant_validation_losses": {"6": 0.6753748655319214, "12": 0.7535492777824402, "24": 0.8710477948188782}
+    },
+    "tranad": {
+      "source_horizon": 24,
+      "tenant_horizon": 12,
+      "source_validation_losses": {"6": 0.8494112491607666, "12": 0.5744448900222778, "24": 0.366996705532074},
+      "tenant_validation_losses": {"6": 0.9850872159004211, "12": 0.8375750780105591, "24": 1.1204560995101929}
+    }
+  }
+}

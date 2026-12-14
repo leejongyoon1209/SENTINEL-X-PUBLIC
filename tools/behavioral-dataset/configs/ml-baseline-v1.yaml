@@ -1,0 +1,25 @@
+version: task-8.2-v1
+dataset_version: behavioral-auth-v1
+dataset_fingerprint: 08f6eb5fcb461e05899c39873df91e2767273d45d8a3e012e3d4e87fb09fddee
+split_manifest_hash: 7ef1625db03e129b805c134befe0b24f4efb04aae6c573b22f541dc5b87a8d5b
+views: [source, tenant]
+horizons: [6, 12, 24]
+models: [isolation_forest, lstm_autoencoder, tranad]
+ablation_seed: 82001
+final_seeds: [82001, 82002, 82003, 82004, 82005]
+operating_fprs: [0.005, 0.01, 0.02]
+inference_batch_size: 2048
+isolation_forest:
+  estimators: 100
+  max_samples: 8192
+  contamination: auto
+deep:
+  hidden_size: 24
+  latent_size: 12
+  transformer_feedforward: 32
+  learning_rate: 0.001
+  batch_size: 256
+  epochs: 4
+  patience: 2
+  max_train_sequences: 8192
+  max_validation_sequences: 4096

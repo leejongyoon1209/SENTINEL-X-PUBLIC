@@ -1,0 +1,193 @@
+name: ${COMPOSE_PROJECT_NAME:-sentinel-x}
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${NEXUS_HR_DB_PASSWORD}
+      POSTGRES_DB: postgres
+      NEXUS_HR_DB_NAME: ${NEXUS_HR_DB_NAME}
+      NEXUS_HR_DB_USER: ${NEXUS_HR_DB_USER}
+      NEXUS_HR_DB_PASSWORD: ${NEXUS_HR_DB_PASSWORD}
+      SENTINEL_CORE_DB_NAME: ${SENTINEL_CORE_DB_NAME}
+      SENTINEL_CORE_DB_USER: ${SENTINEL_CORE_DB_USER}
+      SENTINEL_CORE_DB_PASSWORD: ${SENTINEL_CORE_DB_PASSWORD}
+    volumes: [postgres-data:/var/lib/postgresql, ./infrastructure/postgres/init-databases.sh:/docker-entrypoint-initdb.d/01-init.sh:ro]
+    healthcheck: {test: [CMD-SHELL, "pg_isready -U postgres"], interval: 5s, timeout: 5s, retries: 20}
+    networks: [sentinel-internal]
+  kafka:
+    image: apache/kafka:4.1.2
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    healthcheck: {test: [CMD-SHELL, "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"], interval: 10s, timeout: 10s, retries: 20}
+    networks: [sentinel-internal]
+  kafka-init:
+    image: apache/kafka:4.1.2
+    depends_on: {kafka: {condition: service_healthy}}
+    volumes: [./infrastructure/kafka/create-topics.sh:/create-topics.sh:ro]
+    command: ["/bin/sh", "/create-topics.sh"]
+    networks: [sentinel-internal]
+  redis:
+    image: redis:8
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    healthcheck: {test: [CMD-SHELL, "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"], interval: 5s, timeout: 5s, retries: 20}
+    environment: {REDIS_PASSWORD: "${REDIS_PASSWORD}"}
+    networks: [sentinel-internal]
+  nexus-hr:
+    build: {context: ., dockerfile: infrastructure/docker/java.Dockerfile, args: {SERVICE: nexus-hr}}
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      NEXUS_HR_DB_NAME: "${NEXUS_HR_DB_NAME}"
+      NEXUS_HR_DB_USER: "${NEXUS_HR_DB_USER}"
+      NEXUS_HR_DB_PASSWORD: "${NEXUS_HR_DB_PASSWORD}"
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      APP_ENV: "${APP_ENV:-local}"
+      NEXUS_JWT_SECRET: "${NEXUS_JWT_SECRET:-local-only-signing-secret-change-me-32-bytes}"
+      SENTINEL_ACCOUNT_CORRELATION_SECRET: "${SENTINEL_ACCOUNT_CORRELATION_SECRET:-local-only-correlation-secret-change-me-32-bytes}"
+      SENTINEL_TRUSTED_PROXY_CIDRS: "${SENTINEL_TRUSTED_PROXY_CIDRS:-172.30.0.250/32}"
+      SENTINEL_TELEMETRY_V2_ENABLED: "${SENTINEL_TELEMETRY_V2_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_SOURCE_BOUNDARY: "${SENTINEL_TELEMETRY_V2_SOURCE_BOUNDARY:-nexus-hr-app-ingress}"
+      SENTINEL_TELEMETRY_V2_SOURCE_KEY: "${SENTINEL_TELEMETRY_V2_SOURCE_KEY:-}"
+      SENTINEL_TELEMETRY_V2_SOURCE_KEY_VERSION: "${SENTINEL_TELEMETRY_V2_SOURCE_KEY_VERSION:-}"
+      SENTINEL_TELEMETRY_V2_SOURCE_KEY_EPOCH: "${SENTINEL_TELEMETRY_V2_SOURCE_KEY_EPOCH:-}"
+      SENTINEL_TELEMETRY_V2_ACTOR_KEY: "${SENTINEL_TELEMETRY_V2_ACTOR_KEY:-}"
+      SENTINEL_TELEMETRY_V2_ACTOR_KEY_VERSION: "${SENTINEL_TELEMETRY_V2_ACTOR_KEY_VERSION:-}"
+      SENTINEL_TELEMETRY_V2_ACTOR_KEY_EPOCH: "${SENTINEL_TELEMETRY_V2_ACTOR_KEY_EPOCH:-}"
+      SENTINEL_TELEMETRY_V2_ACCOUNT_KEY: "${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY:-}"
+      SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_VERSION: "${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_VERSION:-}"
+      SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_EPOCH: "${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_EPOCH:-}"
+      SENTINEL_TELEMETRY_V2_INSTANCE_KEY: "${SENTINEL_TELEMETRY_V2_INSTANCE_KEY:-}"
+      SENTINEL_TELEMETRY_V2_INSTANCE_KEY_VERSION: "${SENTINEL_TELEMETRY_V2_INSTANCE_KEY_VERSION:-}"
+      SENTINEL_TELEMETRY_V2_INSTANCE_KEY_EPOCH: "${SENTINEL_TELEMETRY_V2_INSTANCE_KEY_EPOCH:-}"
+      SENTINEL_TELEMETRY_V2_AUTH_ENABLED: "${SENTINEL_TELEMETRY_V2_AUTH_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_AUTH_PUBLISHER_ENABLED: "${SENTINEL_TELEMETRY_V2_AUTH_PUBLISHER_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_HTTP_ENABLED: "${SENTINEL_TELEMETRY_V2_HTTP_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_HTTP_PUBLISHER_ENABLED: "${SENTINEL_TELEMETRY_V2_HTTP_PUBLISHER_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_APPLICATION_ENABLED: "${SENTINEL_TELEMETRY_V2_APPLICATION_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_APPLICATION_PUBLISHER_ENABLED: "${SENTINEL_TELEMETRY_V2_APPLICATION_PUBLISHER_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_DATABASE_ENABLED: "${SENTINEL_TELEMETRY_V2_DATABASE_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_DATABASE_PUBLISHER_ENABLED: "${SENTINEL_TELEMETRY_V2_DATABASE_PUBLISHER_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_ENABLED: "${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_PUBLISHER_ENABLED: "${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_PUBLISHER_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_SAMPLE_INTERVAL: "${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_SAMPLE_INTERVAL:-PT10S}"
+      SENTINEL_TELEMETRY_V2_INSTANCE_SCOPE: "${SENTINEL_TELEMETRY_V2_INSTANCE_SCOPE:-nexus-hr-local-1}"
+      SENTINEL_TELEMETRY_V2_CAPACITY_REVISION: "${SENTINEL_TELEMETRY_V2_CAPACITY_REVISION:-nexus-hr-jvm-process-v1}"
+      SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID: "${SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID:-}"
+      NEXUS_JWT_ISSUER: "${NEXUS_JWT_ISSUER:-sentinel-x-nexus-hr}"
+      NEXUS_JWT_AUDIENCE: "${NEXUS_JWT_AUDIENCE:-sentinel-x-api}"
+      NEXUS_ACCESS_TOKEN_TTL: "${NEXUS_ACCESS_TOKEN_TTL:-PT10M}"
+      NEXUS_REFRESH_TOKEN_TTL: "${NEXUS_REFRESH_TOKEN_TTL:-P7D}"
+      NEXUS_DEV_SEED_ENABLED: "${NEXUS_DEV_SEED_ENABLED:-true}"
+      NEXUS_DEV_TENANT: "${NEXUS_DEV_TENANT:-acme}"
+      NEXUS_DEV_EMAIL: "${NEXUS_DEV_EMAIL:-demo@acme.example}"
+      NEXUS_DEV_PASSWORD: "${NEXUS_DEV_PASSWORD:-local-demo-password-change-me}"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: "${REDIS_PASSWORD}"
+      REDIS_DATABASE: 0
+      NEXUS_RESPONSE_ENFORCEMENT_ENABLED: "${NEXUS_RESPONSE_ENFORCEMENT_ENABLED:-true}"
+      NEXUS_RESPONSE_EXECUTION_RECORD_TTL: "${NEXUS_RESPONSE_EXECUTION_RECORD_TTL:-PT24H}"
+      NEXUS_RESPONSE_RESULT_OUTBOX_PUBLISHER_ENABLED: "${NEXUS_RESPONSE_RESULT_OUTBOX_PUBLISHER_ENABLED:-true}"
+      NEXUS_RESPONSE_RESULT_OUTBOX_POLL_INTERVAL: "${NEXUS_RESPONSE_RESULT_OUTBOX_POLL_INTERVAL:-PT1S}"
+      NEXUS_RESPONSE_RESULT_OUTBOX_BATCH_SIZE: "${NEXUS_RESPONSE_RESULT_OUTBOX_BATCH_SIZE:-50}"
+      NEXUS_RESPONSE_PUBLISH_TIMEOUT: "${NEXUS_RESPONSE_PUBLISH_TIMEOUT:-PT10S}"
+    depends_on: {postgres: {condition: service_healthy}, kafka-init: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
+    healthcheck: {test: [CMD, wget, -qO-, http://localhost:8081/actuator/health/liveness], interval: 10s, timeout: 5s, retries: 20}
+    networks: [sentinel-internal]
+  telemetry-volume-init:
+    build: {context: ., dockerfile: infrastructure/docker/telemetry-volume-init.Dockerfile}
+    user: "0:0"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    volumes:
+      - type: volume
+        source: telemetry-v2-data
+        target: /var/lib/sentinel-x/telemetry-v2
+        volume: {nocopy: true}
+  event-collector:
+    build: {context: ., dockerfile: infrastructure/docker/java.Dockerfile, args: {SERVICE: event-collector}}
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_CLIENT_ID: event-collector
+      KAFKA_CONSUMER_GROUP: event-collector-local
+      SENTINEL_TELEMETRY_V2_COLLECTOR_ENABLED: "${SENTINEL_TELEMETRY_V2_COLLECTOR_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_COLLECTOR_FINALIZE_ENABLED: "${SENTINEL_TELEMETRY_V2_COLLECTOR_FINALIZE_ENABLED:-false}"
+      SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID: "${SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID:-}"
+      SENTINEL_TELEMETRY_V2_STORAGE_ROOT: /var/lib/sentinel-x/telemetry-v2
+      SENTINEL_TELEMETRY_V2_SCHEMA_BUNDLE_SHA256: "${SENTINEL_TELEMETRY_V2_SCHEMA_BUNDLE_SHA256:-}"
+      SENTINEL_TELEMETRY_V2_COLLECTOR_REVISION: "${SENTINEL_TELEMETRY_V2_COLLECTOR_REVISION:-}"
+      SENTINEL_TELEMETRY_V2_STARTED_AT: "${SENTINEL_TELEMETRY_V2_STARTED_AT:-}"
+      SENTINEL_TELEMETRY_V2_HTTP_CONSUMER_GROUP: "${SENTINEL_TELEMETRY_V2_HTTP_CONSUMER_GROUP:-event-collector-http-v2}"
+      SENTINEL_TELEMETRY_V2_APPLICATION_CONSUMER_GROUP: "${SENTINEL_TELEMETRY_V2_APPLICATION_CONSUMER_GROUP:-event-collector-application-v2}"
+      SENTINEL_TELEMETRY_V2_DATABASE_CONSUMER_GROUP: "${SENTINEL_TELEMETRY_V2_DATABASE_CONSUMER_GROUP:-event-collector-database-v2}"
+      SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_CONSUMER_GROUP: "${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_CONSUMER_GROUP:-event-collector-system-resource-v2}"
+      SENTINEL_TELEMETRY_V2_SOURCE_KEY_VERSION: "${SENTINEL_TELEMETRY_V2_SOURCE_KEY_VERSION:-}"
+      SENTINEL_TELEMETRY_V2_SOURCE_KEY_EPOCH: "${SENTINEL_TELEMETRY_V2_SOURCE_KEY_EPOCH:-}"
+      SENTINEL_TELEMETRY_V2_ACTOR_KEY_VERSION: "${SENTINEL_TELEMETRY_V2_ACTOR_KEY_VERSION:-}"
+      SENTINEL_TELEMETRY_V2_ACTOR_KEY_EPOCH: "${SENTINEL_TELEMETRY_V2_ACTOR_KEY_EPOCH:-}"
+      SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_VERSION: "${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_VERSION:-}"
+      SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_EPOCH: "${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_EPOCH:-}"
+      SENTINEL_TELEMETRY_V2_INSTANCE_KEY_VERSION: "${SENTINEL_TELEMETRY_V2_INSTANCE_KEY_VERSION:-}"
+      SENTINEL_TELEMETRY_V2_INSTANCE_KEY_EPOCH: "${SENTINEL_TELEMETRY_V2_INSTANCE_KEY_EPOCH:-}"
+    volumes:
+      - type: volume
+        source: telemetry-v2-data
+        target: /var/lib/sentinel-x/telemetry-v2
+        volume: {nocopy: true}
+    depends_on: {kafka-init: {condition: service_completed_successfully}, telemetry-volume-init: {condition: service_completed_successfully}}
+    healthcheck: {test: [CMD, wget, -qO-, http://localhost:8082/actuator/health/liveness], interval: 10s, timeout: 5s, retries: 20}
+    networks: [sentinel-internal]
+  sentinel-core:
+    build: {context: ., dockerfile: infrastructure/docker/java.Dockerfile, args: {SERVICE: sentinel-core}}
+    environment: {POSTGRES_HOST: postgres, POSTGRES_PORT: 5432, SENTINEL_CORE_DB_NAME: "${SENTINEL_CORE_DB_NAME}", SENTINEL_CORE_DB_USER: "${SENTINEL_CORE_DB_USER}", SENTINEL_CORE_DB_PASSWORD: "${SENTINEL_CORE_DB_PASSWORD}", KAFKA_BOOTSTRAP_SERVERS: kafka:9092, KAFKA_CLIENT_ID: sentinel-core, KAFKA_CONSUMER_GROUP: sentinel-core-local, APP_ENV: "${APP_ENV:-local}", NEXUS_JWT_SECRET: "${NEXUS_JWT_SECRET:-local-only-signing-secret-change-me-32-bytes}", NEXUS_JWT_ISSUER: "${NEXUS_JWT_ISSUER:-sentinel-x-nexus-hr}", NEXUS_JWT_AUDIENCE: "${NEXUS_JWT_AUDIENCE:-sentinel-x-api}", SENTINEL_CAMPAIGN_ENABLED: "${SENTINEL_CAMPAIGN_ENABLED:-true}", SENTINEL_CAMPAIGN_CONSUMER_ENABLED: "${SENTINEL_CAMPAIGN_CONSUMER_ENABLED:-true}", SENTINEL_CAMPAIGN_CLOSE_SWEEP_ENABLED: "${SENTINEL_CAMPAIGN_CLOSE_SWEEP_ENABLED:-true}", SENTINEL_CAMPAIGN_CLOSE_SWEEP_DELAY: "${SENTINEL_CAMPAIGN_CLOSE_SWEEP_DELAY:-PT30S}", SENTINEL_CAMPAIGN_OUTBOX_PUBLISHER_ENABLED: "${SENTINEL_CAMPAIGN_OUTBOX_PUBLISHER_ENABLED:-true}", SENTINEL_CAMPAIGN_OUTBOX_POLL_INTERVAL: "${SENTINEL_CAMPAIGN_OUTBOX_POLL_INTERVAL:-PT1S}", SENTINEL_CAMPAIGN_OUTBOX_BATCH_SIZE: "${SENTINEL_CAMPAIGN_OUTBOX_BATCH_SIZE:-50}", SENTINEL_CAMPAIGN_INPUT_TOPIC: "${SENTINEL_CAMPAIGN_INPUT_TOPIC:-sentinel.detections}", SENTINEL_CAMPAIGN_OUTPUT_TOPIC: "${SENTINEL_CAMPAIGN_OUTPUT_TOPIC:-sentinel.campaigns}", SENTINEL_CAMPAIGN_CONSUMER_GROUP: "${SENTINEL_CAMPAIGN_CONSUMER_GROUP:-sentinel-core-campaign-v1}", SENTINEL_CAMPAIGN_INACTIVITY_TIMEOUT: "${SENTINEL_CAMPAIGN_INACTIVITY_TIMEOUT:-PT10M}", SENTINEL_CAMPAIGN_PUBLISH_TIMEOUT: "${SENTINEL_CAMPAIGN_PUBLISH_TIMEOUT:-PT10S}", REDIS_HOST: redis, REDIS_PORT: 6379, REDIS_PASSWORD: "${REDIS_PASSWORD}", REDIS_DATABASE: 0}
+    depends_on: {postgres: {condition: service_healthy}, kafka-init: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
+    healthcheck: {test: [CMD, wget, -qO-, http://localhost:8083/actuator/health/liveness], interval: 10s, timeout: 5s, retries: 20}
+    networks: [sentinel-internal]
+  feature-service:
+    build: {context: ., dockerfile: infrastructure/docker/python.Dockerfile, args: {SERVICE: feature-service}}
+    command: [python, -m, uvicorn, feature_service.main:app, --host, 0.0.0.0, --port, "8091"]
+    environment: {KAFKA_BOOTSTRAP_SERVERS: kafka:9092, KAFKA_CLIENT_ID: feature-service, KAFKA_CONSUMER_GROUP: "${SENTINEL_FEATURE_CONSUMER_GROUP:-sentinel-feature-service-v1}", SENTINEL_FEATURE_INPUT_TOPIC: "${SENTINEL_FEATURE_INPUT_TOPIC:-sentinel.app.security}", SENTINEL_FEATURE_OUTPUT_TOPIC: "${SENTINEL_FEATURE_OUTPUT_TOPIC:-sentinel.features.entity}", SENTINEL_FEATURE_WINDOW_SECONDS: "${SENTINEL_FEATURE_WINDOW_SECONDS:-300}", SENTINEL_FEATURE_ALLOWED_LATENESS_SECONDS: "${SENTINEL_FEATURE_ALLOWED_LATENESS_SECONDS:-60}", SENTINEL_FEATURE_FUTURE_SKEW_SECONDS: "${SENTINEL_FEATURE_FUTURE_SKEW_SECONDS:-30}", SENTINEL_FEATURE_STATE_TTL_SECONDS: "${SENTINEL_FEATURE_STATE_TTL_SECONDS:-900}", REDIS_HOST: redis, REDIS_PORT: 6379, REDIS_PASSWORD: "${REDIS_PASSWORD}", REDIS_DATABASE: 0, HEALTH_CHECK_TIMEOUT_SECONDS: "${HEALTH_CHECK_TIMEOUT_SECONDS:-2}"}
+    depends_on: {kafka-init: {condition: service_completed_successfully}, redis: {condition: service_healthy}}
+    healthcheck: {test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8091/health/ready', timeout=3)"], interval: 10s, timeout: 5s, retries: 3, start_period: 30s}
+    networks: [sentinel-internal]
+  detection-service:
+    build: {context: ., dockerfile: infrastructure/docker/python.Dockerfile, args: {SERVICE: detection-service}}
+    command: [python, -m, uvicorn, detection_service.main:app, --host, 0.0.0.0, --port, "8092"]
+    environment: {KAFKA_BOOTSTRAP_SERVERS: kafka:9092, KAFKA_CLIENT_ID: detection-service, KAFKA_CONSUMER_GROUP: "${SENTINEL_DETECTION_CONSUMER_GROUP:-sentinel-detection-service-v1}", SENTINEL_DETECTION_INPUT_TOPIC: "${SENTINEL_DETECTION_INPUT_TOPIC:-sentinel.features.entity}", SENTINEL_DETECTION_OUTPUT_TOPIC: "${SENTINEL_DETECTION_OUTPUT_TOPIC:-sentinel.detections}", CREDENTIAL_STUFFING_CONCENTRATED_MIN_ATTEMPTS: "${CREDENTIAL_STUFFING_CONCENTRATED_MIN_ATTEMPTS:-12}", CREDENTIAL_STUFFING_CONCENTRATED_MIN_FAILED_ACCOUNTS: "${CREDENTIAL_STUFFING_CONCENTRATED_MIN_FAILED_ACCOUNTS:-8}", CREDENTIAL_STUFFING_CONCENTRATED_MIN_FAILURE_RATE: "${CREDENTIAL_STUFFING_CONCENTRATED_MIN_FAILURE_RATE:-0.80}", CREDENTIAL_STUFFING_CONCENTRATED_MIN_VELOCITY: "${CREDENTIAL_STUFFING_CONCENTRATED_MIN_VELOCITY:-2.0}", CREDENTIAL_STUFFING_DISTRIBUTED_MIN_ATTEMPTS: "${CREDENTIAL_STUFFING_DISTRIBUTED_MIN_ATTEMPTS:-30}", CREDENTIAL_STUFFING_DISTRIBUTED_MIN_FAILURES: "${CREDENTIAL_STUFFING_DISTRIBUTED_MIN_FAILURES:-20}", CREDENTIAL_STUFFING_DISTRIBUTED_MIN_FAILED_ACCOUNTS: "${CREDENTIAL_STUFFING_DISTRIBUTED_MIN_FAILED_ACCOUNTS:-15}", CREDENTIAL_STUFFING_DISTRIBUTED_MIN_FAILURE_SOURCES: "${CREDENTIAL_STUFFING_DISTRIBUTED_MIN_FAILURE_SOURCES:-5}", CREDENTIAL_STUFFING_DISTRIBUTED_MIN_FAILURE_RATE: "${CREDENTIAL_STUFFING_DISTRIBUTED_MIN_FAILURE_RATE:-0.75}", CREDENTIAL_STUFFING_SUCCESS_MIN_RECENT_FAILURES: "${CREDENTIAL_STUFFING_SUCCESS_MIN_RECENT_FAILURES:-1}", CREDENTIAL_STUFFING_SUCCESS_MIN_SOURCE_FAILED_ACCOUNTS: "${CREDENTIAL_STUFFING_SUCCESS_MIN_SOURCE_FAILED_ACCOUNTS:-6}", CREDENTIAL_STUFFING_SUCCESS_MIN_SOURCE_FAILURE_RATE: "${CREDENTIAL_STUFFING_SUCCESS_MIN_SOURCE_FAILURE_RATE:-0.70}", CREDENTIAL_STUFFING_SUCCESS_MIN_TENANT_FAILED_ACCOUNTS: "${CREDENTIAL_STUFFING_SUCCESS_MIN_TENANT_FAILED_ACCOUNTS:-10}", CREDENTIAL_STUFFING_SUCCESS_MIN_TENANT_FAILURE_RATE: "${CREDENTIAL_STUFFING_SUCCESS_MIN_TENANT_FAILURE_RATE:-0.70}", HEALTH_CHECK_TIMEOUT_SECONDS: "${HEALTH_CHECK_TIMEOUT_SECONDS:-2}"}
+    depends_on: {kafka-init: {condition: service_completed_successfully}}
+    healthcheck: {test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8092/health/ready', timeout=3)"], interval: 10s, timeout: 5s, retries: 3, start_period: 30s}
+    networks: [sentinel-internal]
+  security-console:
+    build: ./apps/security-console
+    healthcheck: {test: [CMD, wget, -qO-, http://127.0.0.1:3000/], interval: 10s, timeout: 5s, retries: 20}
+    networks: [sentinel-internal]
+  nginx:
+    image: nginx:1.30.4
+    ports: ["127.0.0.1:${NGINX_PORT:-8080}:8080"]
+    volumes: [./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro, ./infrastructure/nginx/proxy_params:/etc/nginx/proxy_params:ro]
+    depends_on: [nexus-hr, event-collector, sentinel-core, feature-service, detection-service, security-console]
+    healthcheck: {test: [CMD, nginx, -t], interval: 10s, timeout: 5s, retries: 20}
+    networks:
+      sentinel-internal:
+        ipv4_address: 172.30.0.250
+networks:
+  sentinel-internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+volumes: {postgres-data: {}, telemetry-v2-data: {}}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://sentinel-x.local/schemas/telemetry-database-source-v2.0.0.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["source_schema_name", "source_schema_version", "telemetry_source", "event_id", "event_time", "capture_point", "availability", "correlation", "pseudonym_contexts", "payload"],
+  "properties": {
+    "source_schema_name": {"const": "sentinel.telemetry.source.database"}, "source_schema_version": {"const": "2.0.0"}, "telemetry_source": {"const": "DATABASE"},
+    "event_id": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/uuid"}, "event_time": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"}, "capture_point": {"const": "JDBC_EXECUTION"},
+    "availability": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/availability"}, "correlation": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlation"}, "pseudonym_contexts": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/pseudonymContexts"}, "payload": {"$ref": "#/$defs/payload"}
+  },
+  "allOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlationContextBinding"}],
+  "$defs": {"payload": {"type": "object", "additionalProperties": false, "required": ["operation", "normalization_status", "normalizer_version", "query_fingerprint", "resource_class", "db_outcome", "error_category", "latency_micros", "rows_affected", "rows_returned", "transaction_outcome"],
+    "properties": {"operation": {"enum": ["SELECT", "INSERT", "UPDATE", "DELETE", "OTHER"]}, "normalization_status": {"enum": ["NORMALIZED", "FAILED", "NOT_APPLICABLE"]}, "normalizer_version": {"enum": ["sql-normalization-v2.0.0", null]}, "query_fingerprint": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}, "resource_class": {"anyOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/controlled"}, {"type": "null"}]}, "db_outcome": {"enum": ["SUCCESS", "FAILURE", "TIMEOUT", "CANCELLED", "UNKNOWN"]}, "error_category": {"anyOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/controlled"}, {"type": "null"}]}, "latency_micros": {"type": "integer", "minimum": 0}, "rows_affected": {"type": ["integer", "null"], "minimum": 0}, "rows_returned": {"type": ["integer", "null"], "minimum": 0}, "transaction_outcome": {"enum": ["COMMITTED", "ROLLED_BACK", "NOT_OBSERVED", null]}}
+  }}
+}

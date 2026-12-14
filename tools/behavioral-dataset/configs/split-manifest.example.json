@@ -1,0 +1,14 @@
+{
+  "datasetVersion": "dataset-v1-not-yet-frozen",
+  "train": {},
+  "validation": {},
+  "futureTest": {},
+  "holdoutTenantTest": {},
+  "invariants": [
+    "no holdout tenant overlap",
+    "no seed overlap",
+    "temporal ordering preserved",
+    "sequences do not cross split boundaries",
+    "unseen attack variants excluded from train and calibration"
+  ]
+}

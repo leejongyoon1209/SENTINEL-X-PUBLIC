@@ -1,0 +1,50 @@
+server.port: ${EVENT_COLLECTOR_PORT:8082}
+spring:
+  application.name: event-collector
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    client-id: ${KAFKA_CLIENT_ID:event-collector}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:event-collector-local}
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+    listener.ack-mode: manual_immediate
+sentinel:
+  telemetry-v2:
+    collector:
+      enabled: ${SENTINEL_TELEMETRY_V2_COLLECTOR_ENABLED:false}
+      finalize-enabled: ${SENTINEL_TELEMETRY_V2_COLLECTOR_FINALIZE_ENABLED:false}
+      collection-run-id: ${SENTINEL_TELEMETRY_V2_COLLECTION_RUN_ID:}
+      storage-root: ${SENTINEL_TELEMETRY_V2_STORAGE_ROOT:.telemetry-v2}
+      schema-bundle-sha256: ${SENTINEL_TELEMETRY_V2_SCHEMA_BUNDLE_SHA256:}
+      collector-revision: ${SENTINEL_TELEMETRY_V2_COLLECTOR_REVISION:}
+      started-at: ${SENTINEL_TELEMETRY_V2_STARTED_AT:}
+      auth-topic: sentinel.telemetry.v2.auth
+      http-request-topic: sentinel.telemetry.v2.http-request
+      http-response-topic: sentinel.telemetry.v2.http-response
+      application-topic: sentinel.telemetry.v2.application
+      database-topic: sentinel.telemetry.v2.database
+      system-resource-topic: sentinel.telemetry.v2.system-resource
+      http-consumer-group: ${SENTINEL_TELEMETRY_V2_HTTP_CONSUMER_GROUP:event-collector-http-v2}
+      application-consumer-group: ${SENTINEL_TELEMETRY_V2_APPLICATION_CONSUMER_GROUP:event-collector-application-v2}
+      database-consumer-group: ${SENTINEL_TELEMETRY_V2_DATABASE_CONSUMER_GROUP:event-collector-database-v2}
+      system-resource-consumer-group: ${SENTINEL_TELEMETRY_V2_SYSTEM_RESOURCE_CONSUMER_GROUP:event-collector-system-resource-v2}
+      consumer-group: ${SENTINEL_TELEMETRY_V2_AUTH_CONSUMER_GROUP:event-collector-auth-v2}
+      source-key-version: ${SENTINEL_TELEMETRY_V2_SOURCE_KEY_VERSION:}
+      source-key-epoch: ${SENTINEL_TELEMETRY_V2_SOURCE_KEY_EPOCH:}
+      actor-key-version: ${SENTINEL_TELEMETRY_V2_ACTOR_KEY_VERSION:}
+      actor-key-epoch: ${SENTINEL_TELEMETRY_V2_ACTOR_KEY_EPOCH:}
+      account-key-version: ${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_VERSION:}
+      account-key-epoch: ${SENTINEL_TELEMETRY_V2_ACCOUNT_KEY_EPOCH:}
+      instance-key-version: ${SENTINEL_TELEMETRY_V2_INSTANCE_KEY_VERSION:}
+      instance-key-epoch: ${SENTINEL_TELEMETRY_V2_INSTANCE_KEY_EPOCH:}
+management:
+  endpoint.health.probes.enabled: true
+  endpoint.health.show-details: always
+  endpoint.health.group.readiness.include: readinessState,kafka
+  health:
+    livenessstate.enabled: true
+    readinessstate.enabled: true
+  endpoints.web.exposure.include: health,info

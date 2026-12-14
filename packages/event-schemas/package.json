@@ -1,0 +1,1 @@
+{"name":"@sentinel-x/event-schemas","private":true,"version":"0.1.0","type":"module","scripts":{"test":"vitest run --pool=threads --poolOptions.threads.singleThread"},"devDependencies":{"ajv":"^8.17.1","ajv-formats":"^3.0.1","vitest":"^3.2.0","yaml":"^2.8.4"}}

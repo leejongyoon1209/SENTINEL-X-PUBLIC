@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://sentinel-x.local/schemas/telemetry-application-source-v2.0.0.schema.json",
+  "type": "object", "additionalProperties": false,
+  "required": ["source_schema_name", "source_schema_version", "telemetry_source", "event_id", "event_time", "capture_point", "availability", "correlation", "pseudonym_contexts", "payload"],
+  "properties": {
+    "source_schema_name": {"const": "sentinel.telemetry.source.application"}, "source_schema_version": {"const": "2.0.0"}, "telemetry_source": {"const": "APPLICATION"},
+    "event_id": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/uuid"}, "event_time": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/utc"}, "capture_point": {"const": "APPLICATION_SERVICE"},
+    "availability": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/availability"}, "correlation": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlation"}, "pseudonym_contexts": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/pseudonymContexts"}, "payload": {"$ref": "#/$defs/payload"}
+  },
+  "allOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/correlationContextBinding"}],
+  "$defs": {"payload": {"type": "object", "additionalProperties": false, "required": ["action", "resource_class", "authorization_outcome", "business_outcome", "record_count", "error_category"],
+    "properties": {"action": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/controlled"}, "resource_class": {"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/controlled"}, "authorization_outcome": {"enum": ["ALLOWED", "DENIED", "NOT_APPLICABLE", "UNKNOWN"]}, "business_outcome": {"enum": ["COMPLETED", "FAILED", "DENIED", "CANCELLED", "UNKNOWN"]}, "record_count": {"type": ["integer", "null"], "minimum": 0}, "error_category": {"anyOf": [{"$ref": "telemetry-source-common-v2.0.0.schema.json#/$defs/controlled"}, {"type": "null"}]}}
+  }}
+}

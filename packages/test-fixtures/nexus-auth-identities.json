@@ -1,0 +1,7 @@
+{
+  "tenants": [
+    {"tenant": "acme", "email": "alice@example.test", "role": "EMPLOYEE"},
+    {"tenant": "globex", "email": "alice@example.test", "role": "MANAGER"}
+  ],
+  "note": "Synthetic identifiers only. Tests provide ephemeral passwords at runtime."
+}

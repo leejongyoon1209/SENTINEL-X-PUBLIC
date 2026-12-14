@@ -1,0 +1,75 @@
+server.port: ${SENTINEL_CORE_PORT:8083}
+spring:
+  application.name: sentinel-core
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${SENTINEL_CORE_DB_NAME:sentinel_core}
+    username: ${SENTINEL_CORE_DB_USER:sentinel_core}
+    password: ${SENTINEL_CORE_DB_PASSWORD}
+  jpa.open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    client-id: ${KAFKA_CLIENT_ID:sentinel-core}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:sentinel-core-local}
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener.ack-mode: manual_immediate
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD}
+    database: ${REDIS_DATABASE:0}
+sentinel.console:
+  enabled: ${SENTINEL_CONSOLE_ENABLED:true}
+  jwt:
+    issuer: ${NEXUS_JWT_ISSUER:sentinel-x-nexus-hr}
+    audience: ${NEXUS_JWT_AUDIENCE:sentinel-x-api}
+    signing-secret: ${NEXUS_JWT_SECRET:local-only-signing-secret-change-me-32-bytes}
+management:
+  endpoint.health.probes.enabled: true
+  endpoint.health.show-details: always
+  endpoint.health.group.readiness.include: readinessState,db,kafka,redis
+  health:
+    livenessstate.enabled: true
+    readinessstate.enabled: true
+  endpoints.web.exposure.include: health,info
+sentinel.campaign:
+  enabled: ${SENTINEL_CAMPAIGN_ENABLED:true}
+  consumer-enabled: ${SENTINEL_CAMPAIGN_CONSUMER_ENABLED:true}
+  close-sweep-enabled: ${SENTINEL_CAMPAIGN_CLOSE_SWEEP_ENABLED:true}
+  close-sweep-delay: ${SENTINEL_CAMPAIGN_CLOSE_SWEEP_DELAY:PT30S}
+  outbox-publisher-enabled: ${SENTINEL_CAMPAIGN_OUTBOX_PUBLISHER_ENABLED:true}
+  outbox-poll-interval: ${SENTINEL_CAMPAIGN_OUTBOX_POLL_INTERVAL:PT1S}
+  outbox-batch-size: ${SENTINEL_CAMPAIGN_OUTBOX_BATCH_SIZE:50}
+  input-topic: ${SENTINEL_CAMPAIGN_INPUT_TOPIC:sentinel.detections}
+  output-topic: ${SENTINEL_CAMPAIGN_OUTPUT_TOPIC:sentinel.campaigns}
+  consumer-group: ${SENTINEL_CAMPAIGN_CONSUMER_GROUP:sentinel-core-campaign-v1}
+  environment: ${APP_ENV:local}
+  inactivity-timeout: ${SENTINEL_CAMPAIGN_INACTIVITY_TIMEOUT:PT10M}
+  publish-timeout: ${SENTINEL_CAMPAIGN_PUBLISH_TIMEOUT:PT10S}
+sentinel.response:
+  policy-enabled: ${SENTINEL_RESPONSE_POLICY_ENABLED:true}
+  consumer-enabled: ${SENTINEL_RESPONSE_CONSUMER_ENABLED:true}
+  result-consumer-enabled: ${SENTINEL_RESPONSE_RESULT_CONSUMER_ENABLED:true}
+  outbox-publisher-enabled: ${SENTINEL_RESPONSE_OUTBOX_PUBLISHER_ENABLED:true}
+  max-targets: ${SENTINEL_RESPONSE_MAX_TARGETS:50}
+  protected-sources: ${SENTINEL_RESPONSE_PROTECTED_SOURCES:127.0.0.1,::1,172.30.0.250}
+  input-topic: ${SENTINEL_RESPONSE_INPUT_TOPIC:sentinel.campaigns}
+  output-topic: ${SENTINEL_RESPONSE_OUTPUT_TOPIC:sentinel.response.commands}
+  result-topic: ${SENTINEL_RESPONSE_RESULT_TOPIC:sentinel.response.results}
+  consumer-group: ${SENTINEL_RESPONSE_CONSUMER_GROUP:sentinel-core-response-v1}
+  result-consumer-group: ${SENTINEL_RESPONSE_RESULT_CONSUMER_GROUP:sentinel-core-response-results-v1}
+  publish-timeout: ${SENTINEL_RESPONSE_PUBLISH_TIMEOUT:PT10S}
+  outbox-batch-size: ${SENTINEL_RESPONSE_OUTBOX_BATCH_SIZE:50}
+  temporary-max-attempts: ${SENTINEL_RESPONSE_TEMPORARY_MAX_ATTEMPTS:5}
+  temporary-window-seconds: ${SENTINEL_RESPONSE_TEMPORARY_WINDOW_SECONDS:60}
+  temporary-ttl-seconds: ${SENTINEL_RESPONSE_TEMPORARY_TTL_SECONDS:300}
+  strict-max-attempts: ${SENTINEL_RESPONSE_STRICT_MAX_ATTEMPTS:1}
+  strict-window-seconds: ${SENTINEL_RESPONSE_STRICT_WINDOW_SECONDS:60}
+  strict-ttl-seconds: ${SENTINEL_RESPONSE_STRICT_TTL_SECONDS:900}
+  outbox-poll-interval: ${SENTINEL_RESPONSE_OUTBOX_POLL_INTERVAL:PT1S}
